@@ -1,0 +1,27 @@
+# Speaker anonymization (SPSC 2022, Mawalim et al.) - reproduction
+# Python 3.12 / Windows 11, CPU only.  Install:
+#   py -3.12 -m uv pip install --python .venv\Scripts\python.exe -r requirements.txt \
+#       --index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+# --- core DSP (paper section 3: TD-PSOLA / PV-TSM) ---
+numpy==2.2.6
+scipy==1.18.1
+librosa==1.0.1
+soundfile==0.14.0          # libsndfile 1.2.2 -> wav/flac/ogg/mp3 in, wav out
+soxr==1.1.0                # high-quality resampling (pitch shift step 1)
+
+# --- analysis / plots (Figure 2 style: waveform, chroma, F0) ---
+matplotlib==3.11.2
+pandas==3.1.1
+scikit-learn==1.9.1
+
+# --- web front end (gradio demo + cloud deployment) ---
+gradio==6.32.0
+
+# --- objective evaluation (EER via ECAPA-TDNN, WER via Whisper) ---
+torch==2.15.0              # CPU build on Windows
+torchaudio==2.11.1
+speechbrain==1.1.2
+faster-whisper==1.2.1
+av==16.1.0                 # NOT 19.x: av>=19 dropped `metadata_errors`,
+                           # faster-whisper 1.2.1 then crashes on decode_audio()
