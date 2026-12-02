@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 <名字>_orig.wav                 原始（统一 16 kHz 单声道）
 <名字>_pv-tsm.wav               相位声码器匿名结果
-<名字>_td-psola.wav             时域 SOLA 匿名结果
+<名字>_td-psola.wav             时域基音同步叠加（TD-PSOLA）匿名结果
 <名字>_listen.wav               试听用：原始 → pv-tsm → td-psola（间隔 0.35 s）
 <名字>_<方法>_compare.png       波形 / 频谱 / F0 三联对比图（复刻论文 Figure 2）
 ```
@@ -77,7 +77,7 @@ speaker-anon/
 ├── requirements.txt          # 直接依赖（人看）
 ├── requirements.lock         # 完整锁定 98 个包（机器装）
 ├── src/                      # 核心代码
-│   ├── dsp.py                # STFT / 相位声码器 / SOLA / 重采样
+│   ├── dsp.py                # STFT / 相位声码器 / TD-PSOLA / SOLA / 重采样
 │   ├── anonymize.py          # 移调接口（两种方法共用重采样流程）
 │   ├── metrics.py            # EER / minDCF / C_minllr / F0 相关 / GVD
 │   ├── data.py               # 语料索引与 trial 构造
@@ -157,7 +157,8 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"     # 静音软链接告警
 |---|---|
 | 环境搭建 + 冒烟验证 | ✅ 完成 |
 | PV-TSM 移调核心（相位传播） | ✅ 完成，误差 < 1% |
-| TD-PSOLA 移调核心（SOLA） | ✅ 完成，误差 < 1% |
+| TD-PSOLA 移调核心（基音同步叠加） | ✅ 完成，误差 < 1%（`scripts/selftest_psola.py`） |
+| SOLA 对照实现（无基音标记） | ✅ 完成，`td-sola` 一档，用于说明基音标记的作用 |
 | 单文件 / 批量输入输出 + 元数据 | ✅ 完成（`scripts/demo.py`） |
 | 对比图（波形 / 频谱 / F0） | ✅ 完成 |
 | 快速评测（ECAPA cos / Whisper WER） | ✅ 完成（代理指标） |

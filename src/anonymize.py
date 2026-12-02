@@ -5,8 +5,9 @@
 
 两种方法的流程完全对称，差别只在"把时长拉回原长"用哪个引擎：
 
-    原始 x ──重采样(×alpha)──> 音高×alpha、时长/alpha ──┬─ PV-TSM  ─> 时长×alpha
-                                                        └─ TD-PSOLA ─> 时长×alpha
+    原始 x ──重采样(×alpha)──> 音高×alpha、时长/alpha ──┬─ PV-TSM  ──> 时长×alpha（相位声码器）
+                                                        ├─ TD-PSOLA ──> 时长×alpha（基音同步叠加）
+                                                        └─ SOLA     ──> 时长×alpha（无基音标记，仅对照）
 """
 from __future__ import annotations
 
@@ -16,7 +17,12 @@ import numpy as np
 
 from . import dsp
 
-METHODS = ("pv-tsm", "td-psola")
+# 论文只有前两个；td-sola 保留作"没有基音标记时的对照"
+METHODS = ("pv-tsm", "td-psola", "td-sola")
+
+# 引擎标签，写进 info 方便报告里区分"论文实现"和"对照实现"
+ENGINE = {"pv-tsm": "phase-vocoder", "td-psola": "pitch-synchronous-overlap-add",
+          "td-sola": "waveform-similarity-ola"}
 
 # 论文 4.2：移调量 n ~ U{(2,3)} 或 U{(3,5)}（半音）
 SEMITONE_RANGES = {"23": (2, 3), "35": (3, 5)}
@@ -37,7 +43,8 @@ def anonymize(x: np.ndarray, sr: int, method: str = "pv-tsm",
     ----------
     x : 单声道 float 波形
     sr : 采样率
-    method : ``"pv-tsm"``（相位声码器）或 ``"td-psola"``（时域 SOLA/PSOLA）
+    method : ``"pv-tsm"``（相位声码器）、``"td-psola"``（基音同步叠加，论文 3.2.1）
+             或 ``"td-sola"``（无基音标记的波形相似叠加，对照用）
     semitones : 移调半音数，可正可负；论文取 2~5
 
     Returns
@@ -55,9 +62,11 @@ def anonymize(x: np.ndarray, sr: int, method: str = "pv-tsm",
     # 第一步（两种方法共用）：重采样 → 音高 ×alpha，时长 /alpha
     y = dsp.resample_for_pitch(x, alpha)
 
-    # 第二步：把时长拉回原长的两种不同引擎
+    # 第二步：把时长拉回原长的三种引擎
     if method == "pv-tsm":
         y = dsp.pv_stretch(y, factor=alpha, hop=hop, n_fft=n_fft)
+    elif method == "td-psola":
+        y = dsp.td_psola_stretch(y, factor=alpha, sr=sr)
     else:
         y = dsp.sola_stretch(y, factor=alpha)
 
@@ -76,6 +85,7 @@ def anonymize(x: np.ndarray, sr: int, method: str = "pv-tsm",
     elapsed = (time.perf_counter() - t0) * 1000.0
     info = {
         "method": method,
+        "engine": ENGINE[method],
         "semitones": int(semitones),
         "alpha": round(alpha, 6),
         "elapsed_ms": round(elapsed, 1),

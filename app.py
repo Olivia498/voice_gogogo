@@ -29,7 +29,8 @@ OUT = ROOT / "outputs" / "web"
 OUT.mkdir(parents=True, exist_ok=True)
 
 METHOD_LABEL = {"相位声码器 PV-TSM（论文效果更好）": "pv-tsm",
-                "时域 SOLA / TD-PSOLA": "td-psola"}
+                "时域 PSOLA（基音同步，论文 3.2.1）": "td-psola",
+                "时域 SOLA（无基音标记，对照用）": "td-sola"}
 MODE_LABEL = {"随机 U{2,3} 半音（论文默认）": "23",
               "随机 U{3,5} 半音（论文宽范围）": "35",
               "手动指定": "manual"}

@@ -85,7 +85,7 @@ python app.py
 | 方向 | 入口 |
 |---|---|
 | 前端改版 | `app.py` |
-| 核心算法（PV-TSM / SOLA） | `src/dsp.py`、`src/anonymize.py` |
+| 核心算法（PV-TSM / TD-PSOLA / SOLA） | `src/dsp.py`、`src/anonymize.py` |
 | 评测指标 | `src/metrics.py`、`scripts/evaluate_vpc.py` |
 | 报告素材 | `docs/eval_results.md`、`outputs/*.png` |
 

@@ -50,7 +50,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="说话人匿名化：试听/试跑")
     ap.add_argument("-i", "--input", nargs="*", help="音频文件或文件夹（默认模型自带示例）")
     ap.add_argument("-m", "--methods", default="both",
-                    choices=["both", "pv-tsm", "td-psola"])
+                    choices=["both", "all", "pv-tsm", "td-psola", "td-sola"],
+                    help="both=论文两种；all=再加上 SOLA 对照")
     ap.add_argument("-s", "--semitones", default="auto",
                     help="固定半音数（如 3 / -2），或 auto 按论文随机")
     ap.add_argument("--span", default="23", choices=list(anon.SEMITONE_RANGES),
@@ -68,7 +69,12 @@ def main() -> int:
         print("没有找到可处理的音频。用 -i 指定文件或目录。")
         return 1
 
-    methods = ["pv-tsm", "td-psola"] if args.methods == "both" else [args.methods]
+    if args.methods == "both":
+        methods = ["pv-tsm", "td-psola"]
+    elif args.methods == "all":
+        methods = ["pv-tsm", "td-psola", "td-sola"]
+    else:
+        methods = [args.methods]
     rng = np.random.default_rng(args.seed)
     outroot = pathlib.Path(args.outdir)
     outroot.mkdir(parents=True, exist_ok=True)
