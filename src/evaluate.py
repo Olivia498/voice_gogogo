@@ -19,9 +19,27 @@ _whisper = None
 
 # ---------------------------------------------------------------- 身份
 
+def _warmup_numba() -> None:
+    """先把 librosa 的 STFT 跑一遍，触发 numba 的首次 JIT。
+
+    原因：numba 第一次编译时会用 inspect 回溯调用栈，而 speechbrain 的
+    LazyModule 用模块级 __getattr__ 延迟导入，两者叠加会在 Python 3.12 上
+    触发 `RecursionError: maximum recursion depth exceeded`。
+    在 import speechbrain 之前热身一次，就把这个交互彻底避开了。
+    """
+    try:
+        import librosa
+        import numpy as np
+
+        librosa.stft(np.zeros(4096, dtype=np.float32), n_fft=1024, hop_length=80)
+    except Exception:          # noqa: BLE001  热身失败不影响主流程
+        pass
+
+
 def _load_ecapa():
     global _ecapa
     if _ecapa is None:
+        _warmup_numba()        # 必须在 import speechbrain 之前
         import torch
         from speechbrain.inference.speaker import EncoderClassifier
 
