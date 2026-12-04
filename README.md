@@ -10,6 +10,9 @@
 
 > **队友先看 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)**：clone → 一条命令装环境 → 浏览器出结果。
 > 不需要 GPU / conda / MATLAB。
+>
+> **负责 Kaldi 评测的同学看 [`docs/handoff_kaldi.md`](docs/handoff_kaldi.md)**：数据包怎么下、
+> 两个 WSL 脚本怎么跑、trial 怎么导出、要交回哪些指标。
 
 ```powershell
 git clone https://github.com/Olivia498/voice_gogogo.git
@@ -198,6 +201,36 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"     # 静音软链接告警
 六组控制实验证明：WER 暴涨**不是**跳距或重采样滤波器造成的，而是**相位锁定关闭**——
 开启后 WER 恢复正常，但隐私也随之下降，是一个可调的隐私–效用旋钮。
 论文的四个定性结论（PV 隐私更强、TD 不足、PV 的 WER 更差、a-a 更易重识别）全部复现。
+
+### 数据怎么分发给队友（重要）
+
+**音频不进 git。** 原始语料 + 6 组匿名音频共约 **2.4 GB**，进仓库会让每次 clone 都下载 2.4 GB，
+而且 GitHub 有 100 MB 单文件上限。所以：
+
+| 内容 | 位置 | 获取方式 |
+|---|---|---|
+| 代码、manifest、文档 | **git 仓库**（0.2 MB） | `git clone` |
+| 原始语料 + 匿名音频 | **GitHub Release 资产** | `scripts/fetch_artifacts.ps1` |
+| VPC 官方模型 / trial | 需邮件申请 | 见 [`docs/handoff_kaldi.md`](docs/handoff_kaldi.md) |
+
+```powershell
+# 打包（生成 dist/speaker-anon-data-v1/*.zip + checksums.sha256，上传到 Release）
+powershell -ExecutionPolicy Bypass -File .\scripts\pack_artifacts.ps1
+
+# 队友下载 + 校验 + 解包到 D:\datasets
+powershell -ExecutionPolicy Bypass -File .\scripts\fetch_artifacts.ps1 `
+    -BaseUrl https://github.com/Olivia498/voice_gogogo/releases/download/v1.0-data
+```
+
+**`manifests/*.csv` 是数据与代码之间的接口**，用的是相对路径：
+
+```
+utt_id,speaker,semitones,method,orig_rel,anon_rel
+1272-128104-0000,1272,2,pv,corpora/librispeech-wav/1272-128104-0000.wav,anonymized/libri-matlab-pv/1272-128104-0000.wav
+```
+
+配合 `scripts/export_trials.py` 可导出 Kaldi 需要的 `trials.txt` / `utt2spk` / `wav.*.scp`，
+划分与仓库里的 Python 评测完全一致（seed 2022，每人 8 句测试，640 trials）。
 
 ## Web 前端
 

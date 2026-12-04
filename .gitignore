@@ -32,3 +32,9 @@ docs/reference/
 
 # 第三方 MATLAB 工具箱（13 MB，按 docs/official_results.md 里的链接自行下载）
 tools/TSM/
+
+# 打包产物（zip 走 Release，不进 git）
+dist/
+
+# Kaldi trial 导出产物（可随时重新生成）
+kaldi_trials/
