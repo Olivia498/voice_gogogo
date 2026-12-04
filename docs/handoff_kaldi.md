@@ -31,12 +31,20 @@ cd voice_gogogo
 
 ## 4. 下载数据包（原始语料 + 匿名音频）
 
+**前置：你必须是这个私有仓库的 collaborator**（找仓库所有者加你），否则下载会 404。
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\fetch_artifacts.ps1 `
-    -BaseUrl https://github.com/Olivia498/voice_gogogo/releases/download/v1.0-data
+    -BaseUrl https://github.com/Olivia498/voice_gogogo/releases/tag/v1.0-data
 ```
 
-脚本会下载 → 校验 sha256 → 解包到 `D:\datasets`，最终结构：
+脚本会自动从 git credential 里取凭证（clone 时已存下），走 GitHub API 下载私有资产，
+下载后校验 sha256 并解包。
+
+> **关于速度**：GitHub 的资产下载在国内视网络而定（校园网实测约 **10 KB/s**，2.2 GB 要几十小时；
+> 家宽/VPN 通常能到几 MB/s）。如果太慢，找仓库所有者要网盘链接或 U 盘拷贝，别硬等。
+
+最终结构：
 
 ```
 D:\datasets\
