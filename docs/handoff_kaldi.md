@@ -9,7 +9,7 @@
 |---|---|---|
 | 代码（Python 实现、MATLAB 脚本、评测脚本） | **git 仓库** | 0.2 MB，clone 即可 |
 | `manifests/*.csv` | **git 仓库** | 每句的 utt_id / speaker / 移调半音数 / 原始与匿名音频的相对路径 |
-| 原始语料 + 匿名音频（约 2.4 GB） | **GitHub Release 资产** | 不进 git（会撑爆仓库），用脚本下载 |
+| 原始语料 + 匿名音频（约 2.2 GB） | **[Release v1.0-data](https://github.com/Olivia498/voice_gogogo/releases/tag/v1.0-data)** | 不进 git（会撑爆仓库），用脚本下载 |
 | VPC 官方模型与 trial 列表 | **需邮件申请** | 见第 5 步 |
 
 ## 2. 准备 WSL2 + Ubuntu
@@ -32,7 +32,6 @@ cd voice_gogogo
 ## 4. 下载数据包（原始语料 + 匿名音频）
 
 ```powershell
-# 把 URL 换成实际 Release 地址（见仓库 README 顶部或问组里）
 powershell -ExecutionPolicy Bypass -File .\scripts\fetch_artifacts.ps1 `
     -BaseUrl https://github.com/Olivia498/voice_gogogo/releases/download/v1.0-data
 ```
