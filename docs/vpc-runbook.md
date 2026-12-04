@@ -66,6 +66,37 @@ ANON_METHOD=pv-tsm ANON_SPAN=35 bash run.sh --mcadams true
 
 ---
 
+## 1b. 已验证：不依赖官方数据的那部分已经跑通
+
+在没有密码包的情况下，已经用真实语料（LibriSpeech dev-clean，6 句 / 2 说话人）
+把"匿名化 → Kaldi 消费"整条链路验过（脚本：`D:\yyy\wsl-setup\vpc-integration-test.sh`）：
+
+```
+$ python3 scripts/anonymise_dir_vpc.py --data_dir .../libri_demo --anon_suffix _anon_tsm \
+      --method td-psola --span 23 --seed 2022
+done -> .../libri_demo_anon_tsm  (6 utts)
+
+$ head -1 .../libri_demo_anon_tsm/wav.scp
+1272-128104-0000 sox .../wav/1272-128104-0000/1272-128104-0000.wav -t wav -R -b 16 - |
+
+$ compute-mfcc-feats --sample-frequency=16000 scp:.../wav.scp ark:/dev/null
+LOG (compute-mfcc-feats[5.5.0-5e9d]) Done 6 out of 6 utterances.      # rc=0
+```
+
+`pv-tsm` 与 `td-psola` 两种方法的产出都验过同样的路径。也就是说：**拿到密码后
+需要做的只是把 `run.sh` 那一行换掉，plumbing 不是风险点**。
+
+WSL 侧手动依赖（已装好，重装时可参考）：
+
+```bash
+apt-get install -y python3-numpy python3-soundfile python3-scipy python3-pip
+pip3 install -i https://pypi.tuna.tsinghua.edu.cn/simple librosa soxr scipy
+# 注意：pip 会装 numpy 2.x，而 apt 的 scipy 1.8 与之不兼容（_ARRAY_API not found）
+#       → 必须同时 `pip3 install -U scipy`，否则 pv-tsm 的 librosa.stft 会崩
+```
+
+---
+
 ## 2. 没有密码时的替代口径（ECAPA，仅趋势）
 
 `scripts/evaluate_vpc.py` 用 speechbrain 的 ECAPA-TDNN 替代 Kaldi x-vector，
