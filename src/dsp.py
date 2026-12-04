@@ -377,6 +377,42 @@ def _pitch_marks(x: np.ndarray, T0: np.ndarray) -> np.ndarray:
     return np.asarray(marks, dtype=np.int64)
 
 
+def _frame_period(x: np.ndarray, m: int, T_hint: float) -> float:
+    """在基音标记 `m` 处用自相关实测该帧的周期，`T_hint` 只作为搜索中心。
+
+    为什么不能直接用帧级 F0 轨迹的 `T0[m]` 当合成步进：轨迹是 25 ms 一帧估出来
+    再插值的，帧内实际周期会有几 % 的偏差；而 PSOLA 的输出音高**就等于**合成步进，
+    所以这点偏差会变成整体跑音。实测：直接用 T0 时 6 句的 F0 比值均值 1.136
+    （理论 1.122），个别句偏差到 +0.7 半音、相关系数掉到 0.45。
+    """
+    half = int(round(max(T_hint, 4.0)))
+    lo, hi = max(0, m - half), min(len(x), m + half + 1)
+    seg = x[lo:hi].astype(np.float64)
+    if seg.size < 32:
+        return T_hint
+    seg = seg - float(seg.mean())
+    e = float(np.dot(seg, seg))
+    if e < 1e-8:
+        return T_hint
+
+    lag_min = max(8, int(T_hint * 0.75))
+    lag_max = min(len(seg) - 4, int(T_hint * 1.35))
+    if lag_max <= lag_min + 1:
+        return T_hint
+
+    ac = np.correlate(seg, seg, mode="full")[len(seg) - 1:]
+    ac = ac / (ac[0] + 1e-12)
+    win = ac[lag_min:lag_max + 1]
+    k = int(np.argmax(win))
+    lag = float(lag_min + k)
+    if 0 < k < len(win) - 1:                      # 抛物线细化
+        a, b, c = float(win[k - 1]), float(win[k]), float(win[k + 1])
+        den = a - 2.0 * b + c
+        if abs(den) > 1e-9:
+            lag += 0.5 * (a - c) / den
+    return float(lag)
+
+
 def td_psola_stretch(x: np.ndarray, factor: float, sr: int = SR,
                      f0: np.ndarray | None = None, frame: int = 1024,
                      hop: int | None = None) -> np.ndarray:
@@ -434,7 +470,10 @@ def td_psola_stretch(x: np.ndarray, factor: float, sr: int = SR,
     syn = 0.0
     while syn < target and ana_idx < marks.size:
         m = int(marks[int(ana_idx)])
-        T = max(float(T0[m]), 4.0)
+        T_hint = max(float(T0[m]), 4.0)
+        # 输出音高 = 合成步进，所以步进必须用该帧实测周期，而不是帧级轨迹值
+        T = _frame_period(x, m, T_hint)
+        T = float(np.clip(T, T_hint * 0.75, T_hint * 1.35))
         half = int(round(T))
         half = max(half, 8)
 
