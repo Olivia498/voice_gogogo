@@ -29,3 +29,6 @@ anonymizer.py
 
 # 论文正文抽取文本（第三方版权内容，不入公开仓库）
 docs/reference/
+
+# 第三方 MATLAB 工具箱（13 MB，按 docs/official_results.md 里的链接自行下载）
+tools/TSM/

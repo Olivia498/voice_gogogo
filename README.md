@@ -180,6 +180,25 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"     # 静音软链接告警
 两个语料给出一致结论：**PV-TSM 隐私更强、TD-PSOLA 韵律保真更好、a-a 比 o-a 更易被重新识别**——
 与论文第 5 节的判断一致。注意绝对值不可直接与论文比较（ASV 模型与协议不同）。
 
+## 官方实现复现（MATLAB TSM Toolbox）
+
+除上面的 Python 实现外，仓库还提供**论文原版实现**的跑法：用 MATLAB + TSM Toolbox 2.03
+（`pitchShiftViaTSM`，`synHop=80`、PV 用 sin 窗 2048），逐句随机移调后重新评测。
+脚本在 `tools/matlab/`，结果与能耗对照见 [`docs/official_results.md`](docs/official_results.md)。
+
+要点（详见该文档）：
+
+| 实现 | Libri o-a EER | Libri WER | VCTK o-a EER |
+|---|---|---|---|
+| Python 版 | 16.25 % | 11.46 → 11.74 % | 16.88 % |
+| **MATLAB 官方 PV（无锁定）** | **21.56 %** | 11.46 → **28.65 %** | **20.00 %** |
+| MATLAB 官方 TD（WSOLA） | 10.94 % | 11.46 → 11.26 % | 11.88 % |
+| MATLAB PV + 相位锁定 | 10.00 % | 11.46 → 10.94 % | 11.25 % |
+
+六组控制实验证明：WER 暴涨**不是**跳距或重采样滤波器造成的，而是**相位锁定关闭**——
+开启后 WER 恢复正常，但隐私也随之下降，是一个可调的隐私–效用旋钮。
+论文的四个定性结论（PV 隐私更强、TD 不足、PV 的 WER 更差、a-a 更易重识别）全部复现。
+
 ## Web 前端
 
 ```powershell
