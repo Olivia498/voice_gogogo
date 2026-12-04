@@ -153,30 +153,41 @@ def main() -> int:
         }
 
         # ---- WER -------------------------------------------------------
+        # 注意：Whisper 模型缺失时不要让整个评测崩掉——EER/隐私侧的结果更贵，
+        # 已经算出来了就必须落盘（实测：模型没下会 ValueError，把前面 5 分钟白跑）。
         if args.wer_utts > 0:
             t1 = time.time()
             subset = tests[: args.wer_utts]
             wer_o, wer_a = [], []
-            for j, u in enumerate(subset, 1):
-                x, sr = dsp.load_audio(u.path, 16000)
-                y, _ = anon.anonymize(x, sr, method=method,
-                                      semitones=semitones_for(u.utt_id, args.span, args.seed))
-                tmp_a = outdir / "_tmp_orig.wav"
-                tmp_b = outdir / "_tmp_anon.wav"
-                dsp.save_audio(tmp_a, x, sr)
-                dsp.save_audio(tmp_b, y, sr)
-                ref = u.text.upper()
-                wer_o.append(evaluate.wer(ref, evaluate.transcribe(tmp_a)))
-                wer_a.append(evaluate.wer(ref, evaluate.transcribe(tmp_b)))
-                if j % 10 == 0:
-                    print(f"  [{method}] WER {j}/{len(subset)}  ({time.time() - t1:.0f}s)", flush=True)
-            for p in (outdir / "_tmp_orig.wav", outdir / "_tmp_anon.wav"):
-                p.unlink(missing_ok=True)
-            rec["wer"] = {"orig_pct": round(float(np.mean(wer_o)) * 100, 2),
-                          "anon_pct": round(float(np.mean(wer_a)) * 100, 2),
-                          "n_utts": len(subset)}
+            try:
+                for j, u in enumerate(subset, 1):
+                    x, sr = dsp.load_audio(u.path, 16000)
+                    y, _ = anon.anonymize(x, sr, method=method,
+                                          semitones=semitones_for(u.utt_id, args.span, args.seed))
+                    tmp_a = outdir / "_tmp_orig.wav"
+                    tmp_b = outdir / "_tmp_anon.wav"
+                    dsp.save_audio(tmp_a, x, sr)
+                    dsp.save_audio(tmp_b, y, sr)
+                    ref = u.text.upper()
+                    wer_o.append(evaluate.wer(ref, evaluate.transcribe(tmp_a)))
+                    wer_a.append(evaluate.wer(ref, evaluate.transcribe(tmp_b)))
+                    if j % 10 == 0:
+                        print(f"  [{method}] WER {j}/{len(subset)}  ({time.time() - t1:.0f}s)", flush=True)
+                rec["wer"] = {"orig_pct": round(float(np.mean(wer_o)) * 100, 2),
+                              "anon_pct": round(float(np.mean(wer_a)) * 100, 2),
+                              "n_utts": len(subset)}
+            except Exception as exc:                      # noqa: BLE001
+                rec["wer_error"] = f"{type(exc).__name__}: {exc}"
+                print(f"  [{method}] WER 跳过：{rec['wer_error']}", flush=True)
+            finally:
+                for p in (outdir / "_tmp_orig.wav", outdir / "_tmp_anon.wav"):
+                    p.unlink(missing_ok=True)
 
         results[method] = rec
+        # 每跑完一个方法就落盘，长任务中途挂掉不至于全丢
+        (outdir / "results.json").write_text(
+            json.dumps({"config": vars(args), "results": results}, ensure_ascii=False, indent=2),
+            encoding="utf-8")
         print(f"\n== {method} ==")
         for mode in ("o-o", "o-a", "a-a"):
             v = scen[mode]
