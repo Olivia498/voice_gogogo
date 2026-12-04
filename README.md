@@ -215,35 +215,6 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"     # 静音软链接告警
 
 部署到云服务器：`python app.py --host 0.0.0.0`，或用 `docker run -p 7860:7860`，见 [docs/deploy.md](docs/deploy.md)。
 
-### 先给别人试用（不部署）
-
-**① 同一局域网（最简单，实测可用）**
-
-```powershell
-.\.venv\Scripts\python.exe app.py --lan
-```
-
-启动后会打印本机局域网地址，例如 `http://10.194.232.18:7860`，同一 WiFi/校园网下的人直接浏览器打开。
-对方打不开时，用管理员 PowerShell 放行端口：
-
-```powershell
-netsh advfirewall firewall add rule name="speaker-anon" dir=in action=allow protocol=TCP localport=7860
-```
-
-**② 打包给对方在自己电脑上跑（跨网络也稳）**
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\pack.ps1 -WithModels   # 230 MB，连模型
-```
-
-对方解压后跑 `setup.ps1 -SkipModels`，再 `python app.py` 即可。详见 [docs/share.md](docs/share.md)。
-
-**③ 临时公网链接——本机网络下不可行**
-
-- `app.py --share`（Gradio 官方隧道）：需要下载 `frpc`，`cdn-media.huggingface.co` 被墙，直接失败；
-- LocalTunnel（loca.lt）：能连上，但实测吞吐约 62 B/s，页面（47 KB）都加载不完。
-- 想走公网只有两条路：配代理后用 cloudflared，或用云服务器部署。
-
 ## 指标口径
 
 论文用 VPC 的 Kaldi 体系，本项目用等价的轻量实现，**指标定义保持一致**：
