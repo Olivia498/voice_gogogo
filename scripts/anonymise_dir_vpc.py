@@ -42,10 +42,15 @@ from src import dsp                     # noqa: E402
 from src import anonymize as anon       # noqa: E402
 
 
-def utt_seed(seed: int, utt: str) -> int:
-    """(seed, utt) -> 稳定的 32 位整数，保证逐句随机可复现。"""
-    h = hashlib.sha256(f"{seed}:{utt}".encode()).digest()
-    return int.from_bytes(h[:4], "big")
+def utt_rng(seed: int, utt: str) -> np.random.Generator:
+    """(seed, utt) -> 可复现的随机源。
+
+    与 `scripts/evaluate_vpc.py` 用同一个派生式（seed + crc32(utt_id)），
+    这样离线评测和官方评测给同一句抽到同一个半音数。
+    """
+    import zlib
+
+    return np.random.default_rng([seed, zlib.crc32(utt.encode())])
 
 
 def main() -> int:
@@ -83,7 +88,7 @@ def main() -> int:
     new_lines = []
     for i, (utt, path) in enumerate(utts, 1):
         x, sr = dsp.load_audio(path, dsp.SR)
-        rng = np.random.default_rng(utt_seed(args.seed, utt))
+        rng = utt_rng(args.seed, utt)
         n = anon.sample_semitones(rng, args.span)
 
         y, info = anon.anonymize(x, sr, method=args.method, semitones=n)
