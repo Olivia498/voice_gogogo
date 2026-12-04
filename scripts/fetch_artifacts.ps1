@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     下载并解包 Release 里的数据资产（原始语料 + MATLAB 匿名音频）。
 
@@ -49,7 +49,10 @@ Get-Content $sumPath | ForEach-Object {
 Write-Host "校验和清单：$($sums.Count) 项" -ForegroundColor Green
 
 # 2) 逐包下载并校验
-$names = $sums.Keys | Where-Object { $Only.Count -eq 0 -or ($Only | Where-Object { $_ -like "*$_*" }) } | Sort-Object
+$names = $sums.Keys | Where-Object {
+    $key = $_
+    $Only.Count -eq 0 -or [bool]($Only | Where-Object { $key -like "*$_*" })
+} | Sort-Object
 foreach ($n in $names) {
     $zip = Get-Thing $n
     $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
@@ -58,8 +61,12 @@ foreach ($n in $names) {
     }
     Write-Host "  校验通过 $n" -ForegroundColor Green
 
-    Write-Host "  解包到 $DataRoot" -ForegroundColor DarkGray
-    & tar.exe -x -f $zip -C $DataRoot
+    # 包内顶层目录就是语料/配置名（vctk-wav、libri-matlab-pv …），
+    # 按包名落到 corpora\ 或 anonymized\ 下，得到 manifests 里约定的相对路径
+    $dest = if ($n -like "corpora-*") { Join-Path $DataRoot "corpora" } else { Join-Path $DataRoot "anonymized" }
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    Write-Host "  解包到 $dest" -ForegroundColor DarkGray
+    & tar.exe -x -f $zip -C $dest
     if ($LASTEXITCODE -ne 0) { throw "解包失败：$n" }
 }
 
