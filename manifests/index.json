@@ -69,13 +69,37 @@
       "config": "vctk-matlab-wsola",
       "corpus": "vctk-wav",
       "method": "wsola",
-      "description": "MATLAB WSOLA（论文的时域方案）",
+      "description": "MATLAB WSOLA（时域，工具箱实现）",
       "n_utts": 480,
       "semitones_hist": {
         "2": 239,
         "3": 241
       },
       "manifest": "manifests/vctk-matlab-wsola.csv"
+    },
+    {
+      "config": "libri-psola",
+      "corpus": "librispeech-wav",
+      "method": "td-psola",
+      "description": "原生 TD-PSOLA（Praat/parselmouth）",
+      "n_utts": 2703,
+      "semitones_hist": {
+        "2": 1358,
+        "3": 1345
+      },
+      "manifest": "manifests/libri-psola.csv"
+    },
+    {
+      "config": "vctk-psola",
+      "corpus": "vctk-wav",
+      "method": "td-psola",
+      "description": "原生 TD-PSOLA（Praat/parselmouth）",
+      "n_utts": 480,
+      "semitones_hist": {
+        "2": 239,
+        "3": 241
+      },
+      "manifest": "manifests/vctk-psola.csv"
     }
   ]
 }

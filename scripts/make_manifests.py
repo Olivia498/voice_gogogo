@@ -21,7 +21,9 @@ CONFIGS = [
     ("libri-matlab-wsola", "librispeech-wav", "wsola", "MATLAB WSOLA（论文的时域方案）"),
     ("vctk-matlab-pv", "vctk-wav", "pv", "MATLAB 官方 PV（无相位锁定）"),
     ("vctk-matlab-pvlock", "vctk-wav", "pv-lock", "MATLAB PV + identity phase locking"),
-    ("vctk-matlab-wsola", "vctk-wav", "wsola", "MATLAB WSOLA（论文的时域方案）"),
+    ("vctk-matlab-wsola", "vctk-wav", "wsola", "MATLAB WSOLA（时域，工具箱实现）"),
+    ("libri-psola", "librispeech-wav", "td-psola", "原生 TD-PSOLA（Praat/parselmouth）"),
+    ("vctk-psola", "vctk-wav", "td-psola", "原生 TD-PSOLA（Praat/parselmouth）"),
 ]
 
 

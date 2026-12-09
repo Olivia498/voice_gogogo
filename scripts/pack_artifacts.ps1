@@ -19,10 +19,13 @@ param(
     [string]$OutDir   = "",
     [string]$StageDir = "D:\wsl\stage",
     [switch]$SkipAnonymized,
-    [switch]$SkipCorpora
+    [switch]$SkipCorpora,
+    [string[]]$Configs = @()
 )
 
 $ErrorActionPreference = "Stop"
+# -File 传数组参数时会变成单个逗号分隔字符串，这里拆开
+$Configs = @($Configs | ForEach-Object { $_ -split "," } | Where-Object { $_ })
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 if (-not $OutDir) { $OutDir = Join-Path $RepoRoot "dist\speaker-anon-data-v1" }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
@@ -37,8 +40,11 @@ if (-not $SkipCorpora) {
     $items += @{ name = "corpora-vctk";        src = "vctk-wav";        prefix = "corpora/vctk-wav" }
 }
 if (-not $SkipAnonymized) {
-    foreach ($cfg in @("libri-matlab-pv", "libri-matlab-pvlock", "libri-matlab-wsola",
-                       "vctk-matlab-pv", "vctk-matlab-pvlock", "vctk-matlab-wsola")) {
+    $all = @("libri-matlab-pv", "libri-matlab-pvlock", "libri-matlab-wsola",
+             "vctk-matlab-pv", "vctk-matlab-pvlock", "vctk-matlab-wsola",
+             "libri-psola", "vctk-psola")
+    if ($Configs.Count -gt 0) { $all = $Configs }
+    foreach ($cfg in $all) {
         $items += @{ name = $cfg; src = $cfg; prefix = "anonymized/$cfg" }
     }
 }

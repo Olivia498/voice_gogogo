@@ -3,10 +3,15 @@
     from src.anonymize import anonymize
     y, info = anonymize(x, 16000, method="pv-tsm", semitones=3)
 
-两种方法的流程完全对称，差别只在"把时长拉回原长"用哪个引擎：
+方法说明（对应论文 3.2）：
 
-    原始 x ──重采样(×alpha)──> 音高×alpha、时长/alpha ──┬─ PV-TSM  ─> 时长×alpha
-                                                        └─ TD-PSOLA ─> 时长×alpha
+* ``"pv-tsm"``    —— 重采样 + 相位声码器（论文 3.2.2）
+* ``"td-psola"``  —— 原生 TD-PSOLA：基音标记分帧 + 帧重采样 + Hann OLA（论文 3.2.1，
+                    依据 Moulines & Charpentier [25]）
+* ``"sola"``      —— 早期实现：重采样 + 波形相似性对齐（SOLA/WSOLA 一族），仅作对照
+
+注意：TSM Toolbox 里没有 PSOLA，只有 OLA/WSOLA/PV/HPSS。所以 ``td-psola`` 是本项目
+自己实现的；``sola`` 才是工具箱里 wsolaTSM 的对应物。
 """
 from __future__ import annotations
 
@@ -16,7 +21,7 @@ import numpy as np
 
 from . import dsp
 
-METHODS = ("pv-tsm", "td-psola")
+METHODS = ("pv-tsm", "td-psola", "sola")
 
 # 论文 4.2：移调量 n ~ U{(2,3)} 或 U{(3,5)}（半音）
 SEMITONE_RANGES = {"23": (2, 3), "35": (3, 5)}
@@ -52,14 +57,25 @@ def anonymize(x: np.ndarray, sr: int, method: str = "pv-tsm",
     alpha = dsp.semitones_to_ratio(semitones)
     t0 = time.perf_counter()
 
-    # 第一步（两种方法共用）：重采样 → 音高 ×alpha，时长 /alpha
-    y = dsp.resample_for_pitch(x, alpha)
+    if method == "td-psola":
+        # 原生 TD-PSOLA：优先用 Praat 的参考实现（parselmouth），缺失时退回自研版本
+        from . import td_psola
 
-    # 第二步：把时长拉回原长的两种不同引擎
-    if method == "pv-tsm":
-        y = dsp.pv_stretch(y, factor=alpha, hop=hop, n_fft=n_fft)
+        try:
+            y = td_psola.psola_pitch_shift(x, semitones, sr=sr, hop=hop)
+            engine = "praat"
+        except Exception:                      # noqa: BLE001
+            y = td_psola.psola_pitch_shift_simple(x, semitones, sr=sr, hop=hop)
+            engine = "simple"
     else:
-        y = dsp.sola_stretch(y, factor=alpha)
+        engine = method
+        # 第一步（pv-tsm / sola 共用）：重采样 → 音高 ×alpha，时长 /alpha
+        y = dsp.resample_for_pitch(x, alpha)
+        # 第二步：把时长拉回原长
+        if method == "pv-tsm":
+            y = dsp.pv_stretch(y, factor=alpha, hop=hop, n_fft=n_fft)
+        else:
+            y = dsp.sola_stretch(y, factor=alpha)
 
     # 相位声码器的相位重构会有能量损失，这里把响度拉回原始水平（只调增益，不改内容）
     gain = 1.0

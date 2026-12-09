@@ -25,3 +25,6 @@ speechbrain==1.1.2
 faster-whisper==1.2.1
 av==16.1.0                 # NOT 19.x: av>=19 dropped `metadata_errors`,
                            # faster-whisper 1.2.1 then crashes on decode_audio()
+
+# --- TD-PSOLA（Praat 的 PSOLA 参考实现）---
+praat-parselmouth==0.4.7
