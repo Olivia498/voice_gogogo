@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>说话人匿名化系统 · SPSC 2022 复现</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>说话人匿名化系统</h1>
+  <p class="sub">SPSC 2022 · Mawalim / Okada / Unoki —— 基于时标修改的移调匿名</p>
+  <nav>
+    <button class="tab active" data-tab="demo">在线匿名</button>
+    <button class="tab" data-tab="results">实验结果</button>
+    <button class="tab" data-tab="about">原理与口径</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ========== 在线匿名 ========== -->
+  <section id="tab-demo" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <h2>输入</h2>
+        <label id="drop" class="drop">
+          <input type="file" id="file" accept="audio/*" hidden>
+          <span id="dropText">点击或拖入音频（wav / flac / mp3）</span>
+        </label>
+
+        <label class="field">
+          <span>匿名方法</span>
+          <select id="method"></select>
+        </label>
+
+        <label class="field">
+          <span>移调范围</span>
+          <select id="span">
+            <option value="23">随机 U{2,3} 半音（论文默认）</option>
+            <option value="35">随机 U{3,5} 半音（论文宽范围）</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>手动指定半音（0 = 用随机）</span>
+          <input type="range" id="manual" min="-6" max="6" value="0" step="1">
+          <output id="manualOut">0</output>
+        </label>
+
+        <button id="run" class="primary">开始匿名化</button>
+        <p id="status" class="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>结果</h2>
+        <div id="players" class="hidden">
+          <div class="player">
+            <span>原始</span>
+            <audio id="origAudio" controls></audio>
+          </div>
+          <div class="player">
+            <span>匿名</span>
+            <audio id="anonAudio" controls></audio>
+          </div>
+        </div>
+        <div id="metrics" class="metrics"></div>
+        <img id="plot" class="hidden" alt="对比图">
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 实验结果 ========== -->
+  <section id="tab-results" class="panel">
+    <div class="card">
+      <h2>ECAPA 口径（640 trials）</h2>
+      <p class="note" id="noteEcapa"></p>
+      <table id="tableEcapa"></table>
+    </div>
+    <div class="card">
+      <h2>Kaldi x-vector 口径（同 640 trials）</h2>
+      <p class="note" id="noteKaldi"></p>
+      <table id="tableKaldi"></table>
+    </div>
+    <div class="card">
+      <h2>怎么读这张表</h2>
+      <ul class="bullets">
+        <li><b>o-o</b>：注册与测试都用原始音频，是基线，不随方法变化。</li>
+        <li><b>o-a</b>：注册原始、测试匿名——越像新说话人，EER 越高。</li>
+        <li><b>a-a</b>：两边都匿名，重识别最容易，EER 通常低于 o-a。</li>
+        <li><b>两套 ASV 排序一致</b>（PV &gt; WSOLA &gt; PSOLA），是跨系统交叉验证。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 原理 ========== -->
+  <section id="tab-about" class="panel">
+    <div class="card">
+      <h2>流程</h2>
+      <pre class="flow">原始语音 ──重采样 ×α──▶ 音高 ×α、时长 ÷α ──┬─ PV-TSM（相位声码器）──▶ 时长还原
+                                              └─ TD-PSOLA（基音同步叠加）▶ 时长还原
+      α = 2^(n/12)，n 逐句随机取自 U{2,3} 或 U{3,5}</pre>
+    </div>
+    <div class="card">
+      <h2>三种实现的差别</h2>
+      <table>
+        <tr><th>实现</th><th>隐私（o-a EER）</th><th>可懂度（WER）</th><th>说明</th></tr>
+        <tr><td>PV-TSM</td><td>21.56 %</td><td>28.65 %</td><td>相位伪影带来的隐私最强，但内容受损最重</td></tr>
+        <tr><td>WSOLA</td><td>10.94 %</td><td>11.26 %</td><td>时域对齐，隐私与可懂度折中</td></tr>
+        <tr><td>TD-PSOLA</td><td>2.50 %</td><td>13.15 %</td><td>只搬移 F0 不动谱包络，几乎不改变身份</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>口径警告</h2>
+      <p class="note">
+        论文用 VPC2020 官方 trial + Kaldi x-vector（VoxCeleb 训练）。
+        本系统用自建 trial，ECAPA 与自训 x-vector 两套 ASV 交叉验证。
+        <b>绝对值不可与论文直接比较，只能看方法之间的相对排序。</b>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>课程项目 · 语音识别与合成 · 复现 SPSC 2022 DOI 10.21437/SPSC.2022-7</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
