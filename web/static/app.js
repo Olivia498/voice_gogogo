@@ -1,5 +1,15 @@
 const $ = (s) => document.querySelector(s);
 
+// ---------- 配色 ----------
+const themeSel = $("#theme");
+const savedTheme = localStorage.getItem("sa-theme") || "gold";
+document.body.dataset.theme = savedTheme;
+themeSel.value = savedTheme;
+themeSel.addEventListener("change", () => {
+  document.body.dataset.theme = themeSel.value;
+  localStorage.setItem("sa-theme", themeSel.value);
+});
+
 // ---------- 标签页 ----------
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -115,19 +125,29 @@ async function loadResults() {
   $("#tableKaldi").innerHTML = buildTable(data.kaldi.rows, ["method", "oo", "oa", "aa"]);
 }
 
-const HEAD = { method: "方法", oo: "o-o", oa: "o-a", aa: "a-a", f0: "F0 相关", gvd: "GVD", wer: "WER %" };
+const HEAD = { method: "方法", oo: "o-o", oa: "o-a", aa: "a-a", f0: "F0 相关", gvd: "GVD", wer: "WER" };
+const PCT = new Set(["oo", "oa", "aa", "wer"]);
+const RAW3 = new Set(["f0", "gvd"]);
 
 function buildTable(rows, keys) {
+  // o-a / a-a 越高越"隐私"，标出每列最大值
+  const best = {};
+  for (const k of ["oa", "aa"]) {
+    if (keys.includes(k)) {
+      best[k] = Math.max(...rows.map((r) => Number(r[k])));
+    }
+  }
+
   const head = `<thead><tr>${keys.map((k) => `<th>${HEAD[k] || k}</th>`).join("")}</tr></thead>`;
   const body = rows
     .map((r) => {
       const tds = keys.map((k) => {
-        let v = r[k];
+        const v = r[k];
         if (k === "method") return `<td>${v}</td>`;
-        if (typeof v === "number") {
-          v = (k === "f0" || k === "gvd") ? v.toFixed(3) : v.toFixed(2);
-        }
-        return `<td>${v}</td>`;
+        if (typeof v !== "number") return `<td>—</td>`;
+        const cls = best[k] !== undefined && v === best[k] ? ' class="best"' : "";
+        const txt = RAW3.has(k) ? v.toFixed(3) : `${v.toFixed(2)} %`;
+        return `<td${cls}>${txt}</td>`;
       });
       return `<tr>${tds.join("")}</tr>`;
     })
