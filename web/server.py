@@ -35,11 +35,12 @@ STATIC = pathlib.Path(__file__).parent / "static"
 app = FastAPI(title="说话人匿名化系统", version="1.0")
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
+# 只暴露论文里的两种方法（3.2.1 TD-PSOLA / 3.2.2 PV-TSM）
 METHODS = {
-    "pv-tsm": "相位声码器 PV-TSM（论文 3.2.2，隐私最强）",
-    "td-psola": "原生 TD-PSOLA（Praat，论文 3.2.1，几乎不匿名）",
-    "sola": "WSOLA / SOLA（时域对照）",
+    "td-psola": "TD-PSOLA（论文 3.2.1，基音同步叠加）",
+    "pv-tsm": "PV-TSM（论文 3.2.2，相位声码器）",
 }
+# 论文 4.2：逐句随机移调 n ~ U{2,3} 或 U{3,5}
 SEMITONE_SPANS = {"23": (2, 3), "35": (3, 5)}
 
 
@@ -58,7 +59,6 @@ async def anonymize(
     file: UploadFile = File(...),
     method: str = Form("pv-tsm"),
     span: str = Form("23"),
-    manual_n: int = Form(0),
 ) -> JSONResponse:
     if method not in METHODS:
         raise HTTPException(400, f"未知方法 {method}")
@@ -72,12 +72,10 @@ async def anonymize(
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(400, f"读不出音频：{exc}") from exc
 
-    # 逐句随机移调，seed 由 (utt 名, 时间) 派生，保证可复现
-    if manual_n:
-        n = int(np.clip(manual_n, -12, 12))
-    else:
-        lo, hi = SEMITONE_SPANS.get(span, (2, 3))
-        n = int(np.random.default_rng(abs(hash(file.filename or job)) % (2**32)).integers(lo, hi + 1))
+    # 论文 4.2：逐句随机抽一个半音数；用文件名派生 seed，保证同一文件可复现
+    lo, hi = SEMITONE_SPANS.get(span, (2, 3))
+    seed = int.from_bytes((file.filename or job).encode("utf-8")[:8].ljust(8, b"\0"), "little") % (2**32)
+    n = int(np.random.default_rng(seed).integers(lo, hi + 1))
 
     t0 = time.perf_counter()
     y, info = anon.anonymize(x, sr, method=method, semitones=n, match_rms=True)

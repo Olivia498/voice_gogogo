@@ -3,132 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>说话人匿名化系统 · SPSC 2022 复现</title>
+<title>说话人匿名化 · SPSC 2022 复现</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header>
-  <div class="themebar">
-    <span>配色</span>
-    <select id="theme">
-      <option value="gold">墨金</option>
-      <option value="indigo">靛青</option>
-      <option value="light">月白</option>
-    </select>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <span class="name">说话人匿名化</span>
+    <span class="cite">SPSC 2022 · Mawalim, Okada, Unoki</span>
   </div>
-  <h1>说话人匿名化系统</h1>
-  <p class="sub">SPSC 2022 · Mawalim / Okada / Unoki —— 基于时标修改的移调匿名</p>
-  <nav>
-    <button class="tab active" data-tab="demo">在线匿名</button>
-    <button class="tab" data-tab="results">实验结果</button>
-    <button class="tab" data-tab="about">原理与口径</button>
-  </nav>
+  <a class="ghost" href="#method">方法说明</a>
 </header>
 
 <main>
-  <!-- ========== 在线匿名 ========== -->
-  <section id="tab-demo" class="panel active">
-    <div class="grid">
-      <div class="card">
-        <h2>输入</h2>
-        <label id="drop" class="drop">
-          <input type="file" id="file" accept="audio/*" hidden>
-          <span id="dropText">点击或拖入音频（wav / flac / mp3）</span>
-        </label>
 
-        <label class="field">
-          <span>匿名方法</span>
-          <select id="method"></select>
-        </label>
+  <!-- 论文流程 -->
+  <section class="hero">
+    <h1>基于时标修改的移调匿名</h1>
+    <p class="lede">
+      把语音先做时标修改（PV-TSM 或 TD-PSOLA），再重采样回原时长，
+      音高变为 <span class="mono">2<sup>n/12</sup></span> 倍，说话人身份被削弱而内容保留。
+      每一句随机取 <span class="mono">n ∈ U{2,3}</span> 或 <span class="mono">U{3,5}</span>。
+    </p>
 
-        <label class="field">
-          <span>移调范围</span>
-          <select id="span">
-            <option value="23">随机 U{2,3} 半音（论文默认）</option>
-            <option value="35">随机 U{3,5} 半音（论文宽范围）</option>
-          </select>
-        </label>
+    <div class="flow">
+      <div class="step"><b>x(t)</b><span>输入语音</span></div>
+      <div class="arrow"></div>
+      <div class="step accent"><b>TSM</b><span>时标 ×α</span></div>
+      <div class="arrow"></div>
+      <div class="step"><b>resample</b><span>时长还原</span></div>
+      <div class="arrow"></div>
+      <div class="step"><b>y(t)</b><span>匿名语音</span></div>
+    </div>
+  </section>
 
-        <label class="field">
-          <span>手动指定半音（0 = 用随机）</span>
-          <input type="range" id="manual" min="-6" max="6" value="0" step="1">
-          <output id="manualOut">0</output>
-        </label>
+  <!-- 操作区 -->
+  <section class="workspace">
+    <div class="panel-card">
+      <h2>1 · 选择输入</h2>
+      <label id="drop" class="drop">
+        <input type="file" id="file" accept="audio/*" hidden>
+        <span id="dropText">拖入音频，或点击选择文件</span>
+        <em>wav / flac / mp3 · 自动重采样到 16 kHz</em>
+      </label>
 
-        <button id="run" class="primary">开始匿名化</button>
-        <p id="status" class="status"></p>
+      <h2>2 · 选择论文方法</h2>
+      <div class="methods" id="methods"></div>
+
+      <h2>3 · 移调范围</h2>
+      <div class="spans" id="spans">
+        <button class="span-card active" data-span="23">
+          <b>U{2,3}</b><span>论文默认</span>
+        </button>
+        <button class="span-card" data-span="35">
+          <b>U{3,5}</b><span>宽范围</span>
+        </button>
       </div>
 
-      <div class="card">
-        <h2>结果</h2>
-        <div id="players" class="hidden">
-          <div class="player">
-            <span>原始</span>
-            <audio id="origAudio" controls></audio>
-          </div>
-          <div class="player">
-            <span>匿名</span>
-            <audio id="anonAudio" controls></audio>
-          </div>
-        </div>
-        <div id="metrics" class="metrics"></div>
-        <img id="plot" class="hidden" alt="对比图">
+      <button id="run" class="primary">生成匿名语音</button>
+      <p id="status" class="status"></p>
+    </div>
+
+    <div class="panel-card">
+      <h2>输出</h2>
+      <div id="empty" class="empty">结果会显示在这里</div>
+
+      <div id="result" class="hidden">
+        <div class="player"><span>原始</span><audio id="origAudio" controls></audio></div>
+        <div class="player"><span>匿名</span><audio id="anonAudio" controls></audio></div>
+        <div class="metrics" id="metrics"></div>
+        <img id="plot" alt="F0 与波形对比">
       </div>
     </div>
   </section>
 
-  <!-- ========== 实验结果 ========== -->
-  <section id="tab-results" class="panel">
-    <div class="card">
-      <h2>ECAPA 口径（640 trials）</h2>
-      <p class="note" id="noteEcapa"></p>
-      <table id="tableEcapa"></table>
+  <!-- 方法说明（论文口径） -->
+  <section id="method" class="notes">
+    <div class="note-card">
+      <h3>3.2.1 · TD-PSOLA</h3>
+      <p>
+        以基音标记（pitch marks）为中心取 2 个周期的帧，按合成步进把帧压缩到
+        <span class="mono">P/α</span> 后重叠相加。帧边界始终落在基音周期上，
+        谐波结构保持良好，但<b>只搬移 F0、不动谱包络</b>。
+      </p>
     </div>
-    <div class="card">
-      <h2>Kaldi x-vector 口径（同 640 trials）</h2>
-      <p class="note" id="noteKaldi"></p>
-      <table id="tableKaldi"></table>
+    <div class="note-card">
+      <h3>3.2.2 · PV-TSM</h3>
+      <p>
+        短时傅里叶变换后按 <span class="mono">α</span> 做相位声码器时标修改，
+        相位推进量按输出帧累加。相位重构会引入伪影，因此隐私更强、可懂度代价也更大。
+      </p>
     </div>
-    <div class="card">
-      <h2>怎么读这张表</h2>
-      <ul class="bullets">
-        <li><b>o-o</b>：注册与测试都用原始音频，是基线，不随方法变化。</li>
-        <li><b>o-a</b>：注册原始、测试匿名——越像新说话人，EER 越高。</li>
-        <li><b>a-a</b>：两边都匿名，重识别最容易，EER 通常低于 o-a。</li>
-        <li><b>两套 ASV 排序一致</b>（PV &gt; WSOLA &gt; PSOLA），是跨系统交叉验证。</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ========== 原理 ========== -->
-  <section id="tab-about" class="panel">
-    <div class="card">
-      <h2>流程</h2>
-      <pre class="flow">原始语音 ──重采样 ×α──▶ 音高 ×α、时长 ÷α ──┬─ PV-TSM（相位声码器）──▶ 时长还原
-                                              └─ TD-PSOLA（基音同步叠加）▶ 时长还原
-      α = 2^(n/12)，n 逐句随机取自 U{2,3} 或 U{3,5}</pre>
-    </div>
-    <div class="card">
-      <h2>三种实现的差别</h2>
-      <table>
-        <tr><th>实现</th><th>隐私（o-a EER）</th><th>可懂度（WER）</th><th>说明</th></tr>
-        <tr><td>PV-TSM</td><td>21.56 %</td><td>28.65 %</td><td>相位伪影带来的隐私最强，但内容受损最重</td></tr>
-        <tr><td>WSOLA</td><td>10.94 %</td><td>11.26 %</td><td>时域对齐，隐私与可懂度折中</td></tr>
-        <tr><td>TD-PSOLA</td><td>2.50 %</td><td>13.15 %</td><td>只搬移 F0 不动谱包络，几乎不改变身份</td></tr>
-      </table>
-    </div>
-    <div class="card">
-      <h2>口径警告</h2>
-      <p class="note">
-        论文用 VPC2020 官方 trial + Kaldi x-vector（VoxCeleb 训练）。
-        本系统用自建 trial，ECAPA 与自训 x-vector 两套 ASV 交叉验证。
-        <b>绝对值不可与论文直接比较，只能看方法之间的相对排序。</b>
+    <div class="note-card">
+      <h3>参数</h3>
+      <p>
+        分析跳距 <span class="mono">synHop = 80</span>；PV 用 2048 点正弦窗，
+        TD-PSOLA 用 Hann 窗；移调量逐句随机，论文对比
+        <span class="mono">U{2,3}</span> 与 <span class="mono">U{3,5}</span> 两档。
       </p>
     </div>
   </section>
+
 </main>
 
-<footer>课程项目 · 语音识别与合成 · 复现 SPSC 2022 DOI 10.21437/SPSC.2022-7</footer>
+<footer>
+  课程项目 · 复现 SPSC 2022 &nbsp;·&nbsp; DOI 10.21437/SPSC.2022-7
+</footer>
+
 <script src="/static/app.js"></script>
 </body>
 </html>
