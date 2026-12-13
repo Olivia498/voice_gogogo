@@ -6,13 +6,24 @@
 一句话概括论文：不做任何训练的语音信号处理方案——用 **TD-PSOLA** 和 **相位声码器（PV-TSM）**
 两种时标修改算法把说话人音高随机移调 2~5 个半音，抹掉身份信息，同时保住内容可懂度。
 
+## 仓库地图
+
+76 个受控文件，**先看 [`docs/INDEX.md`](docs/INDEX.md)**：文档导航、每个脚本的职责、数据在哪、已知的不一致。
+
+| 你想…… | 看这里 |
+|---|---|
+| 快速跑起来 | [`docs/QUICKSTART.md`](docs/QUICKSTART.md) |
+| **看正式结果** | [`docs/official_results.md`](docs/official_results.md)（ECAPA 口径四套实现对照）· [`docs/kaldi_results.md`](docs/kaldi_results.md)（自训 Kaldi x-vector 交叉验证） |
+| 按论文参数复现 | [`docs/paper_notes.md`](docs/paper_notes.md) |
+| 部署到华为云 | [`docs/deploy.md`](docs/deploy.md) |
+| 接 VPC 官方评测（需注册密码） | [`docs/vpc-runbook.md`](docs/vpc-runbook.md) |
+
+> 历史文档（只作追溯）：`docs/results.md`（首轮验证）、`docs/handoff_kaldi.md`（Kaldi 交接说明）。
+
 ## 一键安装
 
 > **队友先看 [`docs/QUICKSTART.md`](docs/QUICKSTART.md)**：clone → 一条命令装环境 → 浏览器出结果。
 > 不需要 GPU / conda / MATLAB。
->
-> **负责 Kaldi 评测的同学看 [`docs/handoff_kaldi.md`](docs/handoff_kaldi.md)**：数据包怎么下、
-> 两个 WSL 脚本怎么跑、trial 怎么导出、要交回哪些指标。
 
 ```powershell
 git clone https://github.com/Olivia498/voice_gogogo.git

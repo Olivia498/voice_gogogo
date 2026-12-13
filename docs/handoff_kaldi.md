@@ -1,5 +1,9 @@
 # 交给 Kaldi 同学的交接说明
 
+> ⚠️ **本文是历史文档（2026-12-13 标注）**：当时把 Kaldi 评测外包给组员用的说明书。
+> Kaldi x-vector 链路**已经自建完成**，当前状态与数字见 [`kaldi_results.md`](kaldi_results.md)。
+> 导航见 [`INDEX.md`](INDEX.md)。
+
 > 你负责：用 Kaldi 按 VPC2020 协议对**已经生成好的匿名语音**做 ASV / ASR 评测。
 > 匿名化部分不用你做——MATLAB 已经跑完，音频在 Release 数据包里。
 

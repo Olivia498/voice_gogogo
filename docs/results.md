@@ -1,5 +1,10 @@
 # 首轮验证结果（环境 + 核心算法）
 
+> ⚠️ **本文已过时（2026-12-13 标注）**：这里是最早的环境验证与快速代理指标。
+> 正式结果请看 [`official_results.md`](official_results.md)（ECAPA 口径四套实现对照）
+> 与 [`kaldi_results.md`](kaldi_results.md)（自训 Kaldi x-vector 交叉验证）。
+> 导航见 [`INDEX.md`](INDEX.md)。
+
 > 状态：**算法已跑通，评测是"快速代理指标"**（ECAPA 余弦相似度、Whisper WER），
 > 不是论文里 VPC 的 EER / C_llr。完整评测留到后续步骤。
 
