@@ -33,7 +33,7 @@ def load_index(corpus: pathlib.Path | str = DEFAULT_CORPUS) -> list[Utterance]:
     index = corpus / "index.csv"
     if not index.exists():
         raise FileNotFoundError(
-            f"{index} 不存在，先跑 scripts/prepare_libri.py 展开语料")
+            f"{index} 不存在，先跑 scripts/01_data/prepare_libri.py 展开语料")
 
     out: list[Utterance] = []
     with open(index, encoding="utf-8") as f:

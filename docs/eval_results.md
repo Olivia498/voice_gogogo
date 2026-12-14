@@ -83,15 +83,15 @@
 cd "C:\Users\12866\Desktop\环境＋代码\speaker-anon"
 
 # 展开语料（各一次）
-.\.venv\Scripts\python.exe scripts\prepare_libri.py
-.\.venv\Scripts\python.exe scripts\prepare_vctk.py --speakers 40 --per-speaker 12
+.\.venv\Scripts\python.exe scripts/01_data/prepare_libri.py
+.\.venv\Scripts\python.exe scripts/01_data/prepare_vctk.py --speakers 40 --per-speaker 12
 
 # 四个实验（各 8~15 分钟）
-.\.venv\Scripts\python.exe scripts\evaluate_vpc.py --methods pv-tsm   --wer-utts 40 -o outputs\eval_pv
-.\.venv\Scripts\python.exe scripts\evaluate_vpc.py --methods td-psola --wer-utts 40 -o outputs\eval_td
-.\.venv\Scripts\python.exe scripts\evaluate_vpc.py --corpus D:\datasets\vctk-wav --methods pv-tsm   --wer-utts 0 -o outputs\eval_vctk_pv
-.\.venv\Scripts\python.exe scripts\evaluate_vpc.py --corpus D:\datasets\vctk-wav --methods td-psola --wer-utts 0 -o outputs\eval_vctk_td
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/evaluate_vpc.py --methods pv-tsm   --wer-utts 40 -o outputs\eval_pv
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/evaluate_vpc.py --methods td-psola --wer-utts 40 -o outputs\eval_td
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/evaluate_vpc.py --corpus D:\datasets\vctk-wav --methods pv-tsm   --wer-utts 0 -o outputs\eval_vctk_pv
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/evaluate_vpc.py --corpus D:\datasets\vctk-wav --methods td-psola --wer-utts 0 -o outputs\eval_vctk_td
 
 # 出图
-.\.venv\Scripts\python.exe scripts\plot_privacy_utility.py
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/plot_privacy_utility.py
 ```

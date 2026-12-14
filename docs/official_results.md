@@ -105,11 +105,11 @@
 matlab -batch "addpath('C:\wsl'); batch_tsm('D:\datasets\librispeech-wav','D:\datasets\libri-matlab-pv','D:\datasets\libri-matlab-pv\manifest.csv','pv',2,3,2022,80,0)"
 
 # 2) 评测
-.\.venv\Scripts\python.exe scripts\evaluate_manifest.py `
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/evaluate_manifest.py `
     --manifest D:\datasets\libri-matlab-pv\manifest.csv `
     --index D:\datasets\librispeech-wav\index.csv --n-test 8 --wer-utts 40
 
 # 3) 控制实验
 matlab -batch "addpath('C:\wsl'); cfg_test('C:\wsl\wer_subset.txt','D:\datasets\libri-matlab-pv\manifest.csv','D:\datasets\cfg_test')"
-.\.venv\Scripts\python.exe scripts\cfg_wer.py
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/cfg_wer.py
 ```

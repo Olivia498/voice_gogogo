@@ -98,16 +98,16 @@ if ($SkipModels) {
     Write-Step "跳过模型下载（-SkipModels）"
 } else {
     Write-Step "下载模型权重（约 230 MB，走 hf-mirror，慢的话放宽心）"
-    Invoke-Cmd $VenvPy @((Join-Path $Root "scripts\fetch_models.py")) "下载模型"
+    Invoke-Cmd $VenvPy @((Join-Path $Root "scripts/01_data/fetch_models.py")) "下载模型"
 }
 
 # ---------------------------------------------------------------- 6. verify
 Write-Step "环境自检"
 if (-not $DryRun) {
-    & $VenvPy (Join-Path $Root "scripts\check_env.py")
+    & $VenvPy (Join-Path $Root "scripts/06_env/check_env.py")
     if ($LASTEXITCODE -ne 0) { throw "自检未通过，见上面的输出" }
 }
 
 Write-Host "`n完成。启动方式：" -ForegroundColor Green
 Write-Host '  & "' -NoNewline; Write-Host "$VenvPy" -NoNewline -ForegroundColor Green
-Write-Host '" ' -NoNewline; Write-Host (Join-Path $Root "scripts\check_env.py") -ForegroundColor Green
+Write-Host '" ' -NoNewline; Write-Host (Join-Path $Root "scripts/06_env/check_env.py") -ForegroundColor Green

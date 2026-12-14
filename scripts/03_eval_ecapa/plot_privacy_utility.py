@@ -40,7 +40,7 @@ def main() -> int:
     ap.add_argument("-o", "--out", default="outputs/privacy_utility.png")
     args = ap.parse_args()
 
-    root = pathlib.Path(__file__).resolve().parents[1]
+    root = pathlib.Path(__file__).resolve().parents[2]
     default = [root / "outputs" / n / "results.json" for n in
                ("eval_pv", "eval_td", "eval_vctk_pv", "eval_vctk_td")]
     paths = args.jsons or [str(p) for p in default]

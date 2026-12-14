@@ -65,7 +65,7 @@ py -3.12 -m uv pip install --python "$dst\.venv\Scripts\python.exe" `
 验证：
 
 ```powershell
-& "$dst\.venv\Scripts\python.exe" "$dst\scripts\check_env.py"
+& "$dst\.venv\Scripts\python.exe" "$dst\scripts/06_env/check_env.py"
 ```
 
 正常输出结尾是 `verdict : PV-TSM pitch shift works`（220 Hz 升 2 个半音 → 247 Hz，时长不变）。

@@ -63,14 +63,14 @@
 
 ```bash
 # 1) 训练（约 10 小时，CPU，8 job）
-bash scripts/kaldi/train_full.sh
+bash scripts/04_eval_kaldi/train/train_full.sh
 
 # 2) 提取嵌入（训练集 + 评测集）
 sid/nnet3/xvector/extract_xvectors.sh --nj 8 --cmd run.pl exp/xvec_full data/xxx exp/xvec_xxx
 copy-vector scp:exp/xvec_xxx/xvector.scp ark,t:xvec_xxx.txt
 
 # 3) 后端 + 打分
-python scripts/xvector_backend.py \
+python scripts/04_eval_kaldi/xvector_backend.py \
     --train-scp xvec_train_full.txt \
     --orig-scp xvec_orig.txt --anon-scp xvec_anon.txt \
     --trials trials.txt --out result.json

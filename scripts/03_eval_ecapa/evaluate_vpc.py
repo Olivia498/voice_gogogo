@@ -20,7 +20,7 @@ import zlib
 
 import numpy as np
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src import anonymize as anon      # noqa: E402
@@ -62,7 +62,9 @@ def summarize(scores, labels) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", default=str(data.DEFAULT_CORPUS))
-    ap.add_argument("--methods", default="pv-tsm", choices=["pv-tsm", "td-psola", "both"])
+    ap.add_argument("--methods", default="pv-tsm",
+                    choices=["pv-tsm", "td-psola", "sola", "both", "all"],
+                    help="both = PV + TD-PSOLA（论文两种）；all = 再加 SOLA/WSOLA 对照")
     ap.add_argument("--n-test", type=int, default=8, help="每个说话人取几条做 test")
     ap.add_argument("--limit-speakers", type=int, default=0)
     ap.add_argument("--seed", type=int, default=2022)
@@ -98,7 +100,12 @@ def main() -> int:
 
     outdir = pathlib.Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
-    methods = ["pv-tsm", "td-psola"] if args.methods == "both" else [args.methods]
+    if args.methods == "both":
+        methods = ["pv-tsm", "td-psola"]
+    elif args.methods == "all":
+        methods = ["pv-tsm", "td-psola", "sola"]
+    else:
+        methods = [args.methods]
 
     results = {}
     for method in methods:

@@ -50,14 +50,14 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 ```powershell
 # 快速试跑（用仓库自带的两个 LibriSpeech 样例）
-.\.venv\Scripts\python.exe scripts\demo.py
+.\.venv\Scripts\python.exe scripts/02_anonymize/demo.py
 
 # 换自己的音频（文件或整个文件夹）
-.\.venv\Scripts\python.exe scripts\demo.py -i D:\my_audio
+.\.venv\Scripts\python.exe scripts/02_anonymize/demo.py -i D:\my_audio
 
 # 正式评测（需要先准备语料，见 docs/eval_results.md）
-.\.venv\Scripts\python.exe scripts\prepare_libri.py
-.\.venv\Scripts\python.exe scripts\evaluate_vpc.py --methods pv-tsm --wer-utts 40
+.\.venv\Scripts\python.exe scripts/01_data/prepare_libri.py
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/evaluate_vpc.py --methods pv-tsm --wer-utts 40
 ```
 
 ## 5. 常见问题
@@ -66,7 +66,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 `.venv` 是绑机器的，别从别人那儿拷 `.venv`。删掉 `.venv` 重跑 `setup.ps1`。
 
 **② 模型下载卡住**
-`HF_ENDPOINT` 没设或网络抖动。手动跑 `.\.venv\Scripts\python.exe scripts\fetch_models.py`，断了重跑。
+`HF_ENDPOINT` 没设或网络抖动。手动跑 `.\.venv\Scripts\python.exe scripts/01_data/fetch_models.py`，断了重跑。
 
 **③ 想不装环境直接看效果**
 找组里已经装好的同学，用 `--lan` 模式在局域网共享，或让他打包 `pack.ps1 -WithModels` 给你。
@@ -86,7 +86,7 @@ python app.py
 |---|---|
 | 前端改版 | `app.py` |
 | 核心算法（PV-TSM / SOLA） | `src/dsp.py`、`src/anonymize.py` |
-| 评测指标 | `src/metrics.py`、`scripts/evaluate_vpc.py` |
+| 评测指标 | `src/metrics.py`、`scripts/03_eval_ecapa/evaluate_vpc.py` |
 | 报告素材 | `docs/eval_results.md`、`outputs/*.png` |
 
-改动前先 `python scripts/check_env.py` 确认环境没坏，改完跑 `python scripts/selftest_dsp.py` 确认移调比例还对（误差应 < 1%）。
+改动前先 `python scripts/06_env/check_env.py` 确认环境没坏，改完跑 `python scripts/06_env/selftest_dsp.py` 确认移调比例还对（误差应 < 1%）。

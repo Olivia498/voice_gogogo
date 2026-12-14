@@ -8,17 +8,18 @@
 
 ## 仓库地图
 
-76 个受控文件，**先看 [`docs/INDEX.md`](docs/INDEX.md)**：文档导航、每个脚本的职责、数据在哪、已知的不一致。
+**先看 [`docs/INDEX.md`](docs/INDEX.md)**：目录结构、文档导航、数据在哪、已知的不一致。
 
 | 你想…… | 看这里 |
 |---|---|
 | 快速跑起来 | [`docs/QUICKSTART.md`](docs/QUICKSTART.md) |
 | **看正式结果** | [`docs/official_results.md`](docs/official_results.md)（ECAPA 口径四套实现对照）· [`docs/kaldi_results.md`](docs/kaldi_results.md)（自训 Kaldi x-vector 交叉验证） |
 | 按论文参数复现 | [`docs/paper_notes.md`](docs/paper_notes.md) |
+| 跑脚本 | [`scripts/README.md`](scripts/README.md)（按 `01_data → 06_env` 编号，编号即顺序） |
 | 部署到华为云 | [`docs/deploy.md`](docs/deploy.md) |
 | 接 VPC 官方评测（需注册密码） | [`docs/vpc-runbook.md`](docs/vpc-runbook.md) |
 
-> 历史文档（只作追溯）：`docs/results.md`（首轮验证）、`docs/handoff_kaldi.md`（Kaldi 交接说明）。
+> 历史版本（第一阶段，只作追溯）：[`legacy/`](legacy/README.md) —— 内含首轮验证结果与 Kaldi 交接说明。
 
 ## 一键安装
 
@@ -49,13 +50,13 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 ```powershell
 # 用模型自带的两条 LibriSpeech 样例
-.\.venv\Scripts\python.exe scripts\demo.py
+.\.venv\Scripts\python.exe scripts/02_anonymize/demo.py
 
 # 换成你自己的音频（文件或整个文件夹，wav/flac/mp3/ogg/m4a 都行）
-.\.venv\Scripts\python.exe scripts\demo.py -i D:\audio\a.wav D:\audio\clips
+.\.venv\Scripts\python.exe scripts/02_anonymize/demo.py -i D:\audio\a.wav D:\audio\clips
 
 # 只跑相位声码器、固定 +3 半音、跳过评测（最快）
-.\.venv\Scripts\python.exe scripts\demo.py -i D:\audio\a.wav -m pv-tsm -s 3 --no-eval
+.\.venv\Scripts\python.exe scripts/02_anonymize/demo.py -i D:\audio\a.wav -m pv-tsm -s 3 --no-eval
 ```
 
 每条音频在 `outputs\demo\<文件名>\` 下产出：
@@ -134,14 +135,14 @@ cd "C:\Users\12866\Desktop\环境＋代码\speaker-anon"
 激活后 `python` 就是这个环境。不想激活就用全路径：
 
 ```powershell
-& ".\.venv\Scripts\python.exe" scripts\check_env.py
+& ".\.venv\Scripts\python.exe" scripts/06_env/check_env.py
 ```
 
 **② 跑自检**（改过环境、换机器、发现异常时先跑这个）
 
 ```powershell
-python scripts\check_env.py      # 版本 + 移调冒烟，应输出 "PV-TSM pitch shift works"
-python scripts\smoke_eval.py     # ECAPA + Whisper 能否加载、CPU 跑多快
+python scripts/06_env/check_env.py      # 版本 + 移调冒烟，应输出 "PV-TSM pitch shift works"
+python scripts/06_env/smoke_eval.py     # ECAPA + Whisper 能否加载、CPU 跑多快
 ```
 
 **③ 加/换依赖**——不要直接 `pip install`，否则 `requirements.lock` 会和实际环境脱节：
@@ -159,8 +160,8 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"     # 静音软链接告警
 ```
 
 **⑤ 模型是离线的**：`models\ecapa\`（85 MB）、`models\whisper-base.en\`（141 MB）。
-首次由 `scripts\fetch_models.py` 下载，之后 `local_files_only` 加载只要 1~3 秒。
-要换更大的 Whisper：`python scripts\fetch_models.py --only whisper --whisper-size small.en`。
+首次由 `scripts/01_data/fetch_models.py` 下载，之后 `local_files_only` 加载只要 1~3 秒。
+要换更大的 Whisper：`python scripts/01_data/fetch_models.py --only whisper --whisper-size small.en`。
 
 **⑥ 排错顺序**：`check_env.py` 不过 → 看 [`docs/env.md`](docs/env.md) 第 5 节的四个坑；
 模型加载报 `No Python at ...` → `.venv` 被搬过，删掉重跑 `setup.ps1`。
@@ -172,7 +173,7 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"     # 静音软链接告警
 | 环境搭建 + 冒烟验证 | ✅ 完成 |
 | PV-TSM 移调核心（相位传播） | ✅ 完成，误差 < 1% |
 | TD-PSOLA 移调核心（SOLA） | ✅ 完成，误差 < 1% |
-| 单文件 / 批量输入输出 + 元数据 | ✅ 完成（`scripts/demo.py`） |
+| 单文件 / 批量输入输出 + 元数据 | ✅ 完成（`scripts/02_anonymize/demo.py`） |
 | 对比图（波形 / 频谱 / F0） | ✅ 完成 |
 | 快速评测（ECAPA cos / Whisper WER） | ✅ 完成（代理指标） |
 | 正式评测：EER / minDCF / C_minllr / F0 相关性 / GVD | ✅ 完成（LibriSpeech + VCTK 双语料，见 [docs/eval_results.md](docs/eval_results.md)） |
@@ -225,15 +226,15 @@ $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"     # 静音软链接告警
 | 内容 | 位置 | 获取方式 |
 |---|---|---|
 | 代码、manifest、文档 | **git 仓库**（0.2 MB） | `git clone` |
-| 原始语料 + 匿名音频 | **GitHub Release 资产** | `scripts/fetch_artifacts.ps1` |
+| 原始语料 + 匿名音频 | **GitHub Release 资产** | `scripts/01_data/fetch_artifacts.ps1` |
 | VPC 官方模型 / trial | 需邮件申请 | 见 [`docs/handoff_kaldi.md`](docs/handoff_kaldi.md) |
 
 ```powershell
 # 打包（生成 dist/speaker-anon-data-v1/*.zip + checksums.sha256，上传到 Release）
-powershell -ExecutionPolicy Bypass -File .\scripts\pack_artifacts.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts/05_release/pack_artifacts.ps1
 
 # 队友下载 + 校验 + 解包到 D:\datasets
-powershell -ExecutionPolicy Bypass -File .\scripts\fetch_artifacts.ps1 `
+powershell -ExecutionPolicy Bypass -File .\scripts/01_data/fetch_artifacts.ps1 `
     -BaseUrl https://github.com/Olivia498/voice_gogogo/releases/download/v1.0-data
 ```
 
@@ -244,7 +245,7 @@ utt_id,speaker,semitones,method,orig_rel,anon_rel
 1272-128104-0000,1272,2,pv,corpora/librispeech-wav/1272-128104-0000.wav,anonymized/libri-matlab-pv/1272-128104-0000.wav
 ```
 
-配合 `scripts/export_trials.py` 可导出 Kaldi 需要的 `trials.txt` / `utt2spk` / `wav.*.scp`，
+配合 `scripts/03_eval_ecapa/export_trials.py` 可导出 Kaldi 需要的 `trials.txt` / `utt2spk` / `wav.*.scp`，
 划分与仓库里的 Python 评测完全一致（seed 2022，每人 8 句测试，640 trials）。
 
 ## Web 前端

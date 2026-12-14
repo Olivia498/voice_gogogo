@@ -22,7 +22,7 @@
 | td-psola | −2 | 220.2 → 196.2 | 0.891 | 0.8909 |
 
 输出时长与输入**逐样本相等**（`samples_out == samples_in`），这是能直接用原 transcript
-算 WER 的前提。`scripts/selftest_dsp.py` 可复现上表。
+算 WER 的前提。`scripts/06_env/selftest_dsp.py` 可复现上表。
 
 ## 2. 真实语音：隐私 / 效用
 
@@ -54,7 +54,7 @@ Windows TTS 合成的 3 条（`outputs/_testset/`）。`seed=2022`。
 ## 4. 已知限制
 
 - `whisper-base.en` 只认英文，中文音频会转出一串无关英文（`huihui_zh1` 那行 WER=1.0 是假阳性）。
-  要评中文，换多语种模型：`python scripts/fetch_models.py --only whisper --whisper-size small`
+  要评中文，换多语种模型：`python scripts/01_data/fetch_models.py --only whisper --whisper-size small`
   再把 `src/evaluate.py` 的模型目录改过去。
 - ECAPA cos 只是"身份被抹掉多少"的代理指标，**不能**当 EER 用；
   论文的 EER 需要成对的 trial 列表，等 VCTK 子集到位后再算。
@@ -67,11 +67,11 @@ Windows TTS 合成的 3 条（`outputs/_testset/`）。`seed=2022`。
 cd "C:\Users\12866\Desktop\环境＋代码\speaker-anon"
 
 # 长度/音高自测
-.\.venv\Scripts\python.exe scripts\selftest_dsp.py
+.\.venv\Scripts\python.exe scripts/06_env/selftest_dsp.py
 
 # 论文默认随机范围 U{2,3}
-.\.venv\Scripts\python.exe scripts\demo.py -o outputs\demo
+.\.venv\Scripts\python.exe scripts/02_anonymize/demo.py -o outputs\demo
 
 # 论文的宽范围 U{3,5}
-.\.venv\Scripts\python.exe scripts\demo.py --span 35 -o outputs\demo35
+.\.venv\Scripts\python.exe scripts/02_anonymize/demo.py --span 35 -o outputs\demo35
 ```

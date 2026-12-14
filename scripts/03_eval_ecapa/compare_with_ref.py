@@ -13,7 +13,7 @@ import sys
 import numpy as np
 import soundfile as sf
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src import anonymize as anon, dsp, visualize  # noqa: E402

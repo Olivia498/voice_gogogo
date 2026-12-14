@@ -9,8 +9,26 @@ import sys
 import platform
 
 
+def _warm_numba() -> None:
+    """先跑一次 librosa STFT，触发 numba 的首次 JIT。
+
+    numba 第一次编译时会用 ``inspect`` 回溯调用栈，而 speechbrain 用模块级
+    ``__getattr__`` 做惰性导入；两者在 Python 3.12 上叠加会抛
+    ``RecursionError: maximum recursion depth exceeded``。
+    在 import speechbrain（下面 opt 段）之前热身一次即可避开。
+    """
+    try:
+        import librosa
+        import numpy as np
+
+        librosa.stft(np.zeros(4096, dtype=np.float32), n_fft=1024, hop_length=80)
+    except Exception:          # noqa: BLE001  热身失败不影响主流程
+        pass
+
+
 def show_versions() -> bool:
     ok = True
+    _warm_numba()
     print("=" * 62)
     print("Python :", sys.version.split()[0], "|", platform.platform())
     print("=" * 62)

@@ -35,10 +35,10 @@ pip install -q torch==2.15.0 torchaudio==2.11.1 --index-url https://download.pyt
 pip install -q -r requirements.txt -i "$MIRROR"
 
 echo "==> 下载模型权重（约 230 MB）"
-python scripts/fetch_models.py || echo "   [warn] 模型下载未完成，稍后重跑 scripts/fetch_models.py"
+python scripts/01_data/fetch_models.py || echo "   [warn] 模型下载未完成，稍后重跑 scripts/01_data/fetch_models.py"
 
 echo "==> 环境自检"
-python scripts/check_env.py
+python scripts/06_env/check_env.py
 
 echo
 echo "完成。启动界面："

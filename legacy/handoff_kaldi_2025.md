@@ -38,7 +38,7 @@ cd voice_gogogo
 **前置：你必须是这个私有仓库的 collaborator**（找仓库所有者加你），否则下载会 404。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\fetch_artifacts.ps1 `
+powershell -ExecutionPolicy Bypass -File .\scripts/01_data/fetch_artifacts.ps1 `
     -BaseUrl https://github.com/Olivia498/voice_gogogo/releases/tag/v1.0-data
 ```
 
@@ -65,12 +65,12 @@ D:\datasets\
 ## 5. 装 Kaldi + VPC2020（两个脚本）
 
 ```bash
-bash scripts/wsl/01_setup_kaldi.sh       # 60~90 分钟
-bash scripts/wsl/02_setup_vpc2020.sh     # 20~40 分钟
+bash scripts/06_env/wsl/01_setup_kaldi.sh       # 60~90 分钟
+bash scripts/06_env/wsl/02_setup_vpc2020.sh     # 20~40 分钟
 source ~/vpc2020/env.sh && source ~/vpc2020/venv/bin/activate
 ```
 
-细节与踩坑说明见 [`scripts/wsl/README.md`](../scripts/wsl/README.md)。
+细节与踩坑说明见 [`scripts/06_env/wsl/README.md`](../scripts/06_env/wsl/README.md)。
 
 ## 6. 申请 VPC 官方模型（可否决整个评测口径）
 
@@ -103,7 +103,7 @@ Thank you. Best regards,
 
 ```powershell
 # 生成 utt2spk / trials.txt / wav.scp（划分与 Python 评测完全一致：seed 2022，每人 8 句测试）
-.\.venv\Scripts\python.exe scripts\export_trials.py `
+.\.venv\Scripts\python.exe scripts/03_eval_ecapa/export_trials.py `
     --manifest manifests\libri-matlab-pv.csv --out kaldi_trials\libri_pv
 ```
 
