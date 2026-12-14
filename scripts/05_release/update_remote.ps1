@@ -1,4 +1,4 @@
-# 华为云 ECS 增量更新：本机执行（改完代码后同步 + 重启容器，约 10 秒）
+﻿# 华为云 ECS 增量更新：本机执行（改完代码后同步 + 重启容器，约 10 秒）
 # 用法：
 #   .\update_remote.ps1 -Ip 123.45.67.89
 #   .\update_remote.ps1 -Ip 123.45.67.89 -Rebuild     # 改了 requirements.txt 时用
@@ -26,7 +26,7 @@ foreach ($item in @("app.py", "src", "scripts")) {
 
 if ($Rebuild) {
     Write-Host "`n=== 重建镜像（改过依赖才需要，3-10 分钟）===" -ForegroundColor Cyan
-    ssh "${Host_}" "cd $RemoteDir && docker build -t $ImageName . 2>&1 | tail -10 && docker rm -f sa >/dev/null 2>&1; docker run -d --restart unless-stopped -p $Port:$Port --name sa $ImageName"
+    ssh "${Host_}" "cd $RemoteDir && docker build -t $ImageName . 2>&1 | tail -10 && docker rm -f sa >/dev/null 2>&1; docker run -d --restart unless-stopped -p ${Port}:$Port --name sa $ImageName"
 } else {
     Write-Host "`n=== 重启容器（3 秒生效）===" -ForegroundColor Cyan
     ssh "${Host_}" "docker restart sa"

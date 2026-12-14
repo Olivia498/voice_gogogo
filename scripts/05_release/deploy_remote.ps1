@@ -1,4 +1,4 @@
-# 华为云 ECS 首次部署：本机执行
+﻿# 华为云 ECS 首次部署：本机执行
 # 用法：
 #   .\deploy_remote.ps1 -Ip 123.45.67.89
 #   .\deploy_remote.ps1 -Ip 123.45.67.89 -User ubuntu
@@ -35,7 +35,7 @@ systemctl enable --now docker
 cd $RemoteDir
 docker build -t $ImageName . 2>&1 | tail -20
 docker rm -f sa >/dev/null 2>&1 || true
-docker run -d --restart unless-stopped -p $Port:$Port --name sa $ImageName
+docker run -d --restart unless-stopped -p ${Port}:$Port --name sa $ImageName
 "@
 ssh "${Host_}" $remote
 
