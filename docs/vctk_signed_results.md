@@ -50,6 +50,13 @@ phase locking 的相位失真**，不是移调量大小的锅。此前的六组�
 > 结论：**论文/TSM Toolbox 的 PV 本身就会大幅损害可懂度**，这一现象在 VCTK 上也被复现；
 > 若要用 PV 做匿名化，需要在工具里开启相位锁定（代价是隐私从 23 % 降到约 10 %）。
 
+## 3b. 数据已上传
+
+三套结果已作为 Release 资产发布（tag `v1.0-data`）：
+
+`vctk-pv23s.zip`（64.4 MB）· `vctk-pv35s.zip`（64.4 MB）· `vctk-psola23s.zip`（63.8 MB），
+解包后位于 `anonymized/vctk-pv23s` 等目录；`checksums.sha256` 已更新（14 个资产，2931 MB）。
+
 ## 4. 复现
 
 ```powershell

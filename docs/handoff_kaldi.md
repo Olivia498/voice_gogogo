@@ -59,7 +59,12 @@ D:\datasets\
     ├── libri-matlab-pv\           PV，无相位锁定（论文默认）
     ├── libri-matlab-pvlock\       PV + identity phase locking
     ├── libri-matlab-wsola\        WSOLA（论文的时域方案）
-    └── vctk-matlab-{pv,pvlock,wsola}\   同上的 VCTK 版本
+    ├── libri-psola\               TD-PSOLA（Praat）
+    ├── vctk-matlab-{pv,pvlock,wsola}\   同上的 VCTK 版本
+    ├── vctk-psola\                TD-PSOLA（Praat）
+    ├── vctk-pv23s\                VCTK · PV ±2–3（论文变调设置，升/降随机）
+    ├── vctk-pv35s\                VCTK · PV ±3–5
+    └── vctk-psola23s\             VCTK · TD-PSOLA ±2–3
 ```
 
 ## 5. 装 Kaldi + VPC2020（两个脚本）
