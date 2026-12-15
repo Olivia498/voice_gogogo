@@ -100,6 +100,50 @@
         "3": 241
       },
       "manifest": "manifests/vctk-psola.csv"
+    },
+    {
+      "config": "vctk-pv23s",
+      "corpus": "vctk-wav",
+      "method": "pv",
+      "description": "MATLAB PV ±2-3（论文变调设置）",
+      "n_utts": 480,
+      "semitones_hist": {
+        "-2": 119,
+        "-3": 129,
+        "2": 120,
+        "3": 112
+      },
+      "manifest": "manifests/vctk-pv23s.csv"
+    },
+    {
+      "config": "vctk-pv35s",
+      "corpus": "vctk-wav",
+      "method": "pv",
+      "description": "MATLAB PV ±3-5（论文变调设置）",
+      "n_utts": 480,
+      "semitones_hist": {
+        "-3": 77,
+        "-4": 87,
+        "-5": 84,
+        "3": 80,
+        "4": 62,
+        "5": 90
+      },
+      "manifest": "manifests/vctk-pv35s.csv"
+    },
+    {
+      "config": "vctk-psola23s",
+      "corpus": "vctk-wav",
+      "method": "td-psola",
+      "description": "TD-PSOLA ±2-3（论文变调设置）",
+      "n_utts": 480,
+      "semitones_hist": {
+        "-2": 119,
+        "-3": 129,
+        "2": 120,
+        "3": 112
+      },
+      "manifest": "manifests/vctk-psola23s.csv"
     }
   ]
 }

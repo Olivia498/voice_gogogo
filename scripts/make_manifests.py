@@ -24,6 +24,9 @@ CONFIGS = [
     ("vctk-matlab-wsola", "vctk-wav", "wsola", "MATLAB WSOLA（时域，工具箱实现）"),
     ("libri-psola", "librispeech-wav", "td-psola", "原生 TD-PSOLA（Praat/parselmouth）"),
     ("vctk-psola", "vctk-wav", "td-psola", "原生 TD-PSOLA（Praat/parselmouth）"),
+    ("vctk-pv23s", "vctk-wav", "pv", "MATLAB PV ±2-3（论文变调设置）"),
+    ("vctk-pv35s", "vctk-wav", "pv", "MATLAB PV ±3-5（论文变调设置）"),
+    ("vctk-psola23s", "vctk-wav", "td-psola", "TD-PSOLA ±2-3（论文变调设置）"),
 ]
 
 
