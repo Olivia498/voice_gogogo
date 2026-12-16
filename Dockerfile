@@ -1,6 +1,7 @@
 # 说话人匿名化演示（SPSC 2022 复现）
 # 构建：docker build -t speaker-anon .
-# 运行：docker run -p 7860:7860 -v %cd%/models:/app/models speaker-anon
+# 运行：docker run -d --restart unless-stopped -p 8000:8000 --name sa speaker-anon
+#       浏览器打开 http://<服务器IP>:8000
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -27,12 +28,14 @@ COPY app.py setup.ps1 ./
 COPY src ./src
 COPY scripts ./scripts
 COPY docs ./docs
+COPY web ./web
 
-# 模型权重 226 MB：镜像里带一份，也可以运行时用 -v 挂载覆盖
-COPY models ./models
+# 模型权重 226 MB 不在 git 里（.gitignore），构建时从镜像站下载；
+# 下载失败不阻断构建（页面仍可用，只是没有身份相似度指标），运行时可以 -v 挂载 models 补齐
+RUN python scripts/fetch_models.py || echo "模型下载失败：运行时请挂载 models/"
 
-EXPOSE 7860
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
-    CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:7860',timeout=4)" || exit 1
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
+    CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/meta',timeout=4)" || exit 1
 
-CMD ["python", "app.py", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["python", "web/server.py", "--host", "0.0.0.0", "--port", "8000"]

@@ -15,7 +15,10 @@ matplotlib==3.11.2
 pandas==3.1.1
 scikit-learn==1.9.1
 
-# --- web front end (gradio demo + cloud deployment) ---
+# --- web front end (FastAPI 主前端 + Gradio 备选) ---
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
 gradio==6.32.0
 
 # --- objective evaluation (EER via ECAPA-TDNN, WER via Whisper) ---

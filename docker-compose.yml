@@ -1,0 +1,10 @@
+services:
+  speaker-anon:
+    build: .
+    image: speaker-anon
+    container_name: sa
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - HF_ENDPOINT=https://hf-mirror.com

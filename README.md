@@ -249,19 +249,21 @@ utt_id,speaker,semitones,method,orig_rel,anon_rel
 
 ## Web 前端
 
+**主前端（青白配色，FastAPI + 原生 HTML）**，只暴露论文的两种方法：
+
 ```powershell
-.\.venv\Scripts\python.exe app.py
-# 浏览器打开 http://127.0.0.1:7860
+.\.venv\Scripts\python.exe web\server.py --port 8000
+# 浏览器打开 http://127.0.0.1:8000
 ```
 
-界面上可以：
+- 上传音频 → 选 **TD-PSOLA（论文 3.2.1）** 或 **PV-TSM（论文 3.2.2）** → 选 **U{2,3}** 或 **U{3,5}**；
+- 输出原始/匿名双播放器、F0 中位数变化、身份相似度、波形与 F0 对比图；
+- 页面底部按论文小节说明两种方法。
 
-- 上传音频或**直接录音**；
-- 选算法（PV-TSM / TD-PSOLA）与移调方式（随机 U{2,3}、U{3,5}、手动 −6~+6 半音）；
-- 得到**匿名音频**、**试听对比**（原始 → 匿名，中间空 0.4 s）、**三联对比图**；
-- 实时看指标：F0 中位数变化、ECAPA 身份相似度、可选的 Whisper 转写 + WER。
+**备选（Gradio，带录音）**：`python app.py` → http://127.0.0.1:7860。
 
-部署到云服务器：`python app.py --host 0.0.0.0`，或用 `docker run -p 7860:7860`，见 [docs/deploy.md](docs/deploy.md)。
+部署到云服务器：`docker build -t speaker-anon .` 后 `docker run -d -p 8000:8000 --name sa speaker-anon`，
+见 [docs/deploy.md](docs/deploy.md)。
 
 ### 先给别人试用（不部署）
 

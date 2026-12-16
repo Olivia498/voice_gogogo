@@ -103,3 +103,9 @@
 1. **Δ 只往一个方向移**：论文式 (1) 是双向采样（一半降调），当前实现对 `+2/+3`。
 2. **两套 PSOLA 命名**：`src/td_psola.py` 是 Praat 参考实现；`src/dsp.py` 里的 `sola_stretch` 是 SOLA/WSOLA 一族，两者不同。
 3. **绝对值不可与论文对比**：ASV 用 ECAPA（VoxCeleb 预训练）或自训 x-vector（251 人），都不是 VPC 官方的 x-vector+PLDA；只能比排序。
+
+| 文档 | 用途 |
+|---|---|
+| [checklist.md](checklist.md) | **大作业要求对照自检**（70+15 分逐项状态、缺口、提交要求） |
+| [ctk_signed_results.md](vctk_signed_results.md) | VCTK 论文变调设置（PV ±2–3 / ±3–5、PSOLA ±2–3）与 WER 排查 |
+| [compare_with_teammate.md](compare_with_teammate.md) | 与同学自研 PSOLA 的数字对照与差异归因 |
