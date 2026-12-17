@@ -7,19 +7,24 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
+    PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
     HF_ENDPOINT=https://hf-mirror.com \
     HF_HUB_DISABLE_SYMLINKS_WARNING=1
 
-# torch 运行时需要 libgomp
-RUN apt-get update \
+# torch 运行时需要 libgomp；Debian 源换华为云镜像（国内直连 deb.debian.org 会超时）
+RUN sed -i 's|deb.debian.org|mirrors.huaweicloud.com|g' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update \
  && apt-get install -y --no-install-recommends libgomp1 \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 # 先装 CPU 版 torch（Linux 默认轮子会拉 2.5 GB 的 CUDA 依赖，务必指定 cpu 源）
-RUN pip install torch==2.15.0 torchaudio==2.11.1 \
-        --index-url https://download.pytorch.org/whl/cpu
+# 显式锁 +cpu 版本，其余依赖走清华源（files.pythonhosted.org 在华为云上偶发超时）
+RUN pip install --timeout 120 --retries 10 \
+        torch==2.15.0+cpu torchaudio==2.11.1+cpu \
+        --index-url https://download.pytorch.org/whl/cpu \
+        --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple
 
 COPY requirements.txt requirements.lock ./
 RUN pip install -r requirements.txt
