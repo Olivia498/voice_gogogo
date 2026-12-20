@@ -109,3 +109,4 @@
 | [checklist.md](checklist.md) | **大作业要求对照自检**（70+15 分逐项状态、缺口、提交要求） |
 | [ctk_signed_results.md](vctk_signed_results.md) | VCTK 论文变调设置（PV ±2–3 / ±3–5、PSOLA ±2–3）与 WER 排查 |
 | [compare_with_teammate.md](compare_with_teammate.md) | 与同学自研 PSOLA 的数字对照与差异归因 |
+| [presentation_outline.md](presentation_outline.md) | 汇报梳理：复现步骤、关键数字、9 分钟 PPT 分页、可能被问的问题 |
