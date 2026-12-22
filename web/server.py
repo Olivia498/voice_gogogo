@@ -112,6 +112,8 @@ async def anonymize(
     src_path = OUT / f"{job}_in.wav"
     reference = None
     transcript = None
+    orig_transcript = None
+    engine = "whisper"
     if demo_id:
         demo_json = STATIC / "demo" / "demo.json"
         if not demo_json.exists():
@@ -123,9 +125,12 @@ async def anonymize(
         x, sr = dsp.load_audio(str(orig), 16000)
         reference = d.get("reference")
         transcript = d["transcripts"].get(method)
+        engine = "vosk"
         if d.get("n") != int(fixed_n or 0) or method not in d["transcripts"]:
             transcript = None
             reference = None
+        else:
+            orig_transcript = d["transcripts"].get("orig")
     else:
         if file is None:
             raise HTTPException(400, "请上传音频或加载演示样本")
@@ -153,6 +158,14 @@ async def anonymize(
     anon_path = OUT / f"{job}_anon.wav"
     dsp.save_audio(str(orig_path), x, sr)
     dsp.save_audio(str(anon_path), y, sr)
+
+    # 上传音频：用 Whisper 转写原声与处理后（没有参考文本，用原声转写当基准做对照）
+    if not demo_id:
+        try:
+            orig_transcript = evaluate.transcribe(orig_path)
+            transcript = evaluate.transcribe(anon_path)
+        except Exception:  # noqa: BLE001
+            orig_transcript = transcript = None
 
     plot_path = OUT / f"{job}_cmp.png"
     visualize.plot_comparison(x, y, sr, str(plot_path),
@@ -184,6 +197,8 @@ async def anonymize(
         "plot_url": f"/files/{plot_path.name}",
         "reference": reference,
         "transcript": transcript,
+        "orig_transcript": orig_transcript,
+        "transcript_engine": engine,
     })
 
 

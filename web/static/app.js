@@ -58,6 +58,13 @@ function setFile(f) {
   $("#dropTitle").textContent = f.name;
   $("#status").textContent = "已选择文件，点击「开始匿名化」";
   $("#status").className = "status";
+  // 原声立刻换成刚上传的文件；清掉上一轮的结果
+  $("#origAudio").src = URL.createObjectURL(f);
+  $("#anonAudio").removeAttribute("src");
+  $("#anonAudio").load();
+  $("#meta").innerHTML = "";
+  $("#plot").hidden = true;
+  $("#transBody").innerHTML = "处理后显示「原声转写 vs 处理后转写」。";
 }
 
 function loadDemo() {
@@ -123,6 +130,7 @@ function applyResult(d) {
   S.hasResult = true;
   S.lastN = d.semitones;
   if (!S.demo) S.fixedN = d.semitones;
+  $("#origAudio").src = d.orig_url;
   $("#anonAudio").src = d.anon_url;
   const chips = [
     `<span class="chip hi">${d.semitone_text}</span>`,
@@ -140,10 +148,15 @@ function applyResult(d) {
   }
   const box = $("#transBody");
   if (d.reference && d.transcript) {
-    renderDiff(d.reference, d.transcript, d.method_label);
+    renderDiff(d.reference, d.transcript, d.method_label, "Vosk", false);
+    $("#transBox").open = true;
+  } else if (d.orig_transcript && d.transcript) {
+    renderDiff(d.orig_transcript, d.transcript, d.method_label, "Whisper base.en", true);
     $("#transBox").open = true;
   } else if (S.demo) {
     box.innerHTML = `<div class="legend">当前参数下没有可用的转写对照（演示转写仅对 +4 半音的样本结果预先生成）。</div>`;
+  } else {
+    box.innerHTML = `<div class="legend">转写生成失败（模型未加载或音频太短），可稍后重试。</div>`;
   }
 }
 
@@ -173,13 +186,20 @@ function diffTokens(ref, hyp) {
   return { ra, hb };
 }
 
-function renderDiff(ref, hyp, method) {
+function renderDiff(ref, hyp, method, engine, uploaded) {
   const { ra, hb } = diffTokens(ref, hyp);
   const span = (arr, cls) => arr.map((t) => `<span class="tok ${t.ok ? "ok" : cls}">${t.w}</span>`).join(" ");
+  const refLab = uploaded ? `原声转写（${engine}）` : "原文（VCTK 参考）";
+  const hypLab = uploaded
+    ? `处理后转写（${engine}，${method}）`
+    : `Vosk 转写（${method}，+4 半音）`;
+  const leg = uploaded
+    ? "两段都是 ASR 转写：红色删除线 = 原声转写里未被识别（漏/错）；琥珀底 = 处理后多出的词。"
+    : "灰色 = 匹配；红色删除线 = 原文中未被识别（漏/错）；琥珀底 = 转写多出的词。";
   $("#transBody").innerHTML = `
-    <div class="trow"><div class="lab">原文（VCTK 参考）</div><div class="txt">${span(ra, "miss")}</div></div>
-    <div class="trow"><div class="lab">Vosk 转写（${method}，+4 半音）</div><div class="txt">${span(hb, "extra")}</div></div>
-    <div class="legend">灰色 = 匹配；红色删除线 = 原文中未被识别（漏/错）；琥珀底 = 转写多出的词。</div>`;
+    <div class="trow"><div class="lab">${refLab}</div><div class="txt">${span(ra, "miss")}</div></div>
+    <div class="trow"><div class="lab">${hypLab}</div><div class="txt">${span(hb, "extra")}</div></div>
+    <div class="legend">${leg}</div>`;
 }
 
 // ---------- 离线测评 ----------
