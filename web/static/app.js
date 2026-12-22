@@ -1,112 +1,227 @@
 const $ = (s) => document.querySelector(s);
 
-// ---------- 方法卡 ----------
-let method = "td-psola";
-let span = "23";
-
-const META = {
-  "td-psola": ["TD-PSOLA", "3.2.1 · 基音同步叠加，谐波结构保持好"],
-  "pv-tsm": ["PV-TSM", "3.2.2 · 相位声码器，相位重构引入伪影"],
+const S = {
+  method: "td-psola",
+  direction: "up",
+  span: "35",
+  file: null,
+  demo: null,
+  fixedN: null,
+  hasResult: false,
+  busy: false,
+  labels: {},
 };
 
-fetch("/api/meta")
-  .then((r) => r.json())
-  .then(() => {
-    const box = $("#methods");
-    for (const [k, [title, desc]] of Object.entries(META)) {
+// ---------- 渲染 ----------
+function renderMethods(groups) {
+  const box = $("#methods");
+  box.innerHTML = "";
+  for (const g of groups) {
+    const wrap = document.createElement("div");
+    wrap.className = "group";
+    wrap.innerHTML = `<div class="group-title">${g.name} <small>${g.note || ""}</small></div>`;
+    for (const m of g.methods) {
       const el = document.createElement("div");
-      el.className = "method" + (k === method ? " active" : "");
-      el.dataset.method = k;
-      el.innerHTML = `<span class="dot"></span><div><b>${title}</b><small>${desc}</small></div>`;
-      el.addEventListener("click", () => {
-        method = k;
-        document.querySelectorAll(".method").forEach((m) => m.classList.toggle("active", m.dataset.method === k));
-      });
-      box.appendChild(el);
+      el.className = "method" + (m.id === S.method ? " active" : "");
+      el.innerHTML = `<span class="dot"></span><div><b>${m.label}</b><small>${m.desc}</small></div>`;
+      el.onclick = () => pickMethod(m.id);
+      wrap.appendChild(el);
     }
-  });
-
-document.querySelectorAll(".span-card").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    span = btn.dataset.span;
-    document.querySelectorAll(".span-card").forEach((b) => b.classList.toggle("active", b === btn));
-  });
-});
-
-// ---------- 上传 ----------
-const drop = $("#drop");
-const fileInput = $("#file");
-
-drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
-drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => {
-  e.preventDefault();
-  drop.classList.remove("over");
-  if (e.dataTransfer.files.length) {
-    fileInput.files = e.dataTransfer.files;
-    showFile();
+    box.appendChild(wrap);
   }
-});
-fileInput.addEventListener("change", showFile);
-
-function showFile() {
-  const f = fileInput.files[0];
-  if (!f) return;
-  $("#dropText").textContent = `${f.name}（${(f.size / 1024).toFixed(0)} KB）`;
-  drop.classList.add("ready");
 }
 
-// ---------- 提交 ----------
-$("#run").addEventListener("click", async () => {
-  const f = fileInput.files[0];
-  const status = $("#status");
-  if (!f) { status.textContent = "请先选择一个音频文件"; status.className = "status err"; return; }
+function renderSeg(sel, items, value, onPick) {
+  const box = $(sel);
+  box.innerHTML = "";
+  for (const it of items) {
+    const b = document.createElement("button");
+    b.textContent = it.label;
+    b.className = it.value === value ? "active" : "";
+    b.onclick = () => { onPick(it.value); renderSeg(sel, items, it.value, onPick); };
+    box.appendChild(b);
+  }
+}
 
-  const fd = new FormData();
-  fd.append("file", f);
-  fd.append("method", method);
-  fd.append("span", span);
+function pickMethod(id) {
+  S.method = id;
+  if (window.__META) renderMethods(window.__META.groups);
+  if ((S.demo || S.file) && S.hasResult && !S.busy) run();
+}
 
+// ---------- 输入 ----------
+function setFile(f) {
+  S.file = f;
+  S.demo = null;
+  S.fixedN = null;
+  S.hasResult = false;
+  $("#dropTitle").textContent = f.name;
+  $("#status").textContent = "已选择文件，点击「开始匿名化」";
+  $("#status").className = "status";
+}
+
+function loadDemo() {
+  fetch("/api/demo").then((r) => r.json()).then((d) => {
+    S.demo = d;
+    S.file = null;
+    S.fixedN = d.n;
+    S.direction = "up";
+    S.span = String(d.span || "35");
+    S.method = S.method || "td-psola";
+    $("#dropTitle").textContent = `演示样本 ${d.utt_id}（p257）`;
+    $("#origAudio").src = d.orig_url;
+    $("#status").textContent = "演示样本已加载：p257_009，原文已就绪，可以开始试听对比。";
+    $("#status").className = "status";
+    // 重新渲染参数选中态
+    fetch("/api/meta").then((r) => r.json()).then((meta) => {
+      renderSeg("#directions", meta.directions, S.direction, (v) => { S.direction = v; S.fixedN = null; });
+      renderSeg("#spans", meta.spans, S.span, (v) => { S.span = v; S.fixedN = null; });
+    });
+    run();
+  }).catch(() => {
+    $("#status").textContent = "演示样本加载失败";
+    $("#status").className = "status error";
+  });
+}
+
+// ---------- 处理 ----------
+async function run() {
+  if (S.busy) return;
+  if (!S.demo && !S.file) {
+    $("#status").textContent = "请先上传音频，或点击「加载演示样本」";
+    $("#status").className = "status error";
+    return;
+  }
+  S.busy = true;
   $("#run").disabled = true;
-  status.className = "status";
-  status.textContent = "处理中…";
-
+  $("#status").textContent = "处理中…";
+  $("#status").className = "status";
+  const fd = new FormData();
+  if (S.demo) fd.append("demo_id", S.demo.utt_id);
+  else fd.append("file", S.file);
+  fd.append("method", S.method);
+  fd.append("direction", S.direction);
+  fd.append("span", S.span);
+  if (S.fixedN !== null && S.fixedN !== undefined) fd.append("fixed_n", S.fixedN);
   try {
-    const res = await fetch("/api/anonymize", { method: "POST", body: fd });
-    if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
-    render(await res.json());
-    status.textContent = "完成";
-  } catch (err) {
-    status.className = "status err";
-    status.textContent = "失败：" + err.message;
+    const r = await fetch("/api/anonymize", { method: "POST", body: fd });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || "处理失败");
+    applyResult(data);
+    $("#status").textContent = "完成，可以在右侧试听。";
+    $("#status").className = "status";
+  } catch (e) {
+    $("#status").textContent = "出错：" + e.message;
+    $("#status").className = "status error";
   } finally {
+    S.busy = false;
     $("#run").disabled = false;
   }
-});
-
-function render(d) {
-  $("#empty").classList.add("hidden");
-  $("#result").classList.remove("hidden");
-  $("#origAudio").src = d.orig_url;
-  $("#anonAudio").src = d.anon_url;
-
-  const cos = d.identity_cosine;
-  const cells = [
-    ["移调 n", `${d.semitones > 0 ? "+" : ""}${d.semitones}`],
-    ["音高比 α", d.alpha.toFixed(3)],
-    ["F0 中位数", `${d.f0_orig} → ${d.f0_anon} Hz`],
-    ["身份相似度", cos === null ? "—" : cos.toFixed(3)],
-    ["时长", `${d.duration_sec} s`],
-  ];
-
-  $("#metrics").innerHTML = cells
-    .map(([k, v]) => {
-      let cls = "";
-      if (k === "身份相似度" && cos !== null) cls = cos < 0.5 ? "good" : "warn";
-      return `<div class="metric"><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`;
-    })
-    .join("");
-
-  const img = $("#plot");
-  img.src = d.plot_url;
 }
+
+function applyResult(d) {
+  S.hasResult = true;
+  S.lastN = d.semitones;
+  if (!S.demo) S.fixedN = d.semitones;
+  $("#anonAudio").src = d.anon_url;
+  const chips = [
+    `<span class="chip hi">${d.semitone_text}</span>`,
+    `<span class="chip">方法：${d.method_label}</span>`,
+    `<span class="chip">时长：${d.duration_sec} s</span>`,
+    `<span class="chip">F0：${d.f0_orig} → ${d.f0_anon} Hz</span>`,
+  ];
+  if (d.identity_cosine !== null && d.identity_cosine !== undefined) {
+    chips.push(`<span class="chip">身份相似度：${d.identity_cosine}</span>`);
+  }
+  $("#meta").innerHTML = chips.join("");
+  if (d.plot_url) {
+    $("#plot").src = d.plot_url;
+    $("#plot").hidden = false;
+  }
+  const box = $("#transBody");
+  if (d.reference && d.transcript) {
+    renderDiff(d.reference, d.transcript, d.method_label);
+    $("#transBox").open = true;
+  } else if (S.demo) {
+    box.innerHTML = `<div class="legend">当前参数下没有可用的转写对照（演示转写仅对 +4 半音的样本结果预先生成）。</div>`;
+  }
+}
+
+// ---------- 转写对照 ----------
+function norm(w) { return w.toLowerCase().replace(/[^a-z0-9']/g, ""); }
+
+function diffTokens(ref, hyp) {
+  const a = ref.trim().split(/\s+/).filter(Boolean);
+  const b = hyp.trim().split(/\s+/).filter(Boolean);
+  const n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = norm(a[i]) === norm(b[j])
+        ? dp[i + 1][j + 1] + 1
+        : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const ra = a.map((w) => ({ w, ok: false }));
+  const hb = b.map((w) => ({ w, ok: false }));
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (norm(a[i]) === norm(b[j])) { ra[i].ok = true; hb[j].ok = true; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return { ra, hb };
+}
+
+function renderDiff(ref, hyp, method) {
+  const { ra, hb } = diffTokens(ref, hyp);
+  const span = (arr, cls) => arr.map((t) => `<span class="tok ${t.ok ? "ok" : cls}">${t.w}</span>`).join(" ");
+  $("#transBody").innerHTML = `
+    <div class="trow"><div class="lab">原文（VCTK 参考）</div><div class="txt">${span(ra, "miss")}</div></div>
+    <div class="trow"><div class="lab">Vosk 转写（${method}，+4 半音）</div><div class="txt">${span(hb, "extra")}</div></div>
+    <div class="legend">灰色 = 匹配；红色删除线 = 原文中未被识别（漏/错）；琥珀底 = 转写多出的词。</div>`;
+}
+
+// ---------- 离线测评 ----------
+async function loadOffline() {
+  const r = await fetch("/api/results");
+  const d = await r.json();
+  $("#offlineNote").textContent = d.note +
+    " 试听区展示的是当前这句话的音频、时长与实际移调量。";
+  const table = $("#offlineTable");
+  const head = `<thead><tr><th>方法</th><th>WER</th><th>o-a EER</th><th>a-a EER</th></tr></thead>`;
+  const f = (v) => (v === null || v === undefined ? "—" : Number(v).toFixed(2) + " %");
+  let body = `<tr class="base"><td>原始（不匿名）</td><td class="num">${f(d.baseline.wer)}</td>
+    <td class="num">${f(d.baseline.oo)}</td><td class="num">${f(d.baseline.oo)}</td></tr>`;
+  for (const row of d.rows) {
+    body += `<tr><td>${row.method}</td><td class="num">${f(row.wer)}</td>
+      <td class="num">${f(row.oa)}</td><td class="num">${f(row.aa)}</td></tr>`;
+  }
+  table.innerHTML = head + "<tbody>" + body + "</tbody>";
+  $("#logPre").textContent = d.logs || "";
+}
+
+// ---------- 事件 ----------
+window.addEventListener("DOMContentLoaded", async () => {
+  const meta = await fetch("/api/meta").then((r) => r.json());
+  window.__META = meta;
+  meta.groups.forEach((g) => g.methods.forEach((m) => { S.labels[m.label] = m.id; }));
+  renderMethods(meta.groups);
+  renderSeg("#directions", meta.directions, S.direction, (v) => { S.direction = v; S.fixedN = null; });
+  renderSeg("#spans", meta.spans, S.span, (v) => { S.span = v; S.fixedN = null; });
+
+  $("#file").onchange = (e) => { if (e.target.files[0]) setFile(e.target.files[0]); };
+  const drop = $("#drop");
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("dragover"); };
+  drop.ondragleave = () => drop.classList.remove("dragover");
+  drop.ondrop = (e) => {
+    e.preventDefault(); drop.classList.remove("dragover");
+    if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+  };
+  $("#demoBtn").onclick = loadDemo;
+  $("#run").onclick = run;
+  $("#logBtn").onclick = () => $("#logDialog").showModal();
+  $("#logClose").onclick = () => $("#logDialog").close();
+  loadOffline();
+  if (new URLSearchParams(location.search).has("demo")) loadDemo();
+});

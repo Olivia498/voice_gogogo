@@ -8,109 +8,109 @@
 </head>
 <body>
 
-<header class="topbar">
+<header class="navbar">
   <div class="brand">
-    <span class="mark"></span>
-    <span class="name">说话人匿名化</span>
-    <span class="cite">SPSC 2022 · Mawalim, Okada, Unoki</span>
+    <span class="brand-icon">声</span>
+    <div>说话人匿名化<small>SPSC 2022 · 论文复现</small></div>
   </div>
-  <a class="ghost" href="#method">方法说明</a>
+  <nav>
+    <a href="#workbench" class="selected">在线体验</a>
+    <a href="#offline">本组离线测评</a>
+    <a href="#about">方法说明</a>
+    <a href="https://github.com/Olivia498/voice_gogogo" target="_blank" rel="noopener">GitHub</a>
+  </nav>
 </header>
 
 <main>
-
-  <!-- 论文流程 -->
   <section class="hero">
-    <h1>基于时标修改的移调匿名</h1>
-    <p class="lede">
-      把语音先做时标修改（PV-TSM 或 TD-PSOLA），再重采样回原时长，
-      音高变为 <span class="mono">2<sup>n/12</sup></span> 倍，说话人身份被削弱而内容保留。
-      每一句随机取 <span class="mono">n ∈ U{2,3}</span> 或 <span class="mono">U{3,5}</span>。
-    </p>
-
-    <div class="flow">
-      <div class="step"><b>x(t)</b><span>输入语音</span></div>
-      <div class="arrow"></div>
-      <div class="step accent"><b>TSM</b><span>时标 ×α</span></div>
-      <div class="arrow"></div>
-      <div class="step"><b>resample</b><span>时长还原</span></div>
-      <div class="arrow"></div>
-      <div class="step"><b>y(t)</b><span>匿名语音</span></div>
+    <div>
+      <div class="eyebrow"><i></i> SPSC 2022 · Pitch Shifting Based on Time-Scale Modification</div>
+      <h1>时标修改移调，<span>匿名化说话人</span></h1>
+      <p>不做训练的信号处理方案：对语音做时标修改（TSM）并重采样，把音高逐句随机移调，
+         在保住内容可懂度的同时削弱说话人身份。论文方法两种：TD-PSOLA、PV-TSM；本组另设 WSOLA、PVLock 两个对照。</p>
+      <div class="flow">
+        <span>x(t)</span><em>→</em><span>重采样 ×α</span><em>→</em>
+        <span>TSM（PV / PSOLA / WSOLA）</span><em>→</em><span>匿名语音 y(t)</span>
+      </div>
     </div>
   </section>
 
-  <!-- 操作区 -->
-  <section class="workspace">
-    <div class="panel-card">
+  <section id="workbench" class="workspace">
+    <div class="card controls">
       <h2>1 · 选择输入</h2>
       <label id="drop" class="drop">
         <input type="file" id="file" accept="audio/*" hidden>
-        <span id="dropText">拖入音频，或点击选择文件</span>
-        <em>wav / flac / mp3 · 自动重采样到 16 kHz</em>
+        <b id="dropTitle">拖入音频，或点击选择文件</b>
+        <small>wav / flac / mp3 · 自动重采样到 16 kHz</small>
       </label>
+      <button id="demoBtn" class="secondary">加载演示样本 p257_009</button>
 
-      <h2>2 · 选择论文方法</h2>
-      <div class="methods" id="methods"></div>
+      <h2>2 · 选择匿名化方法</h2>
+      <div id="methods"></div>
 
-      <h2>3 · 移调范围</h2>
-      <div class="spans" id="spans">
-        <button class="span-card active" data-span="23">
-          <b>U{2,3}</b><span>论文默认</span>
-        </button>
-        <button class="span-card" data-span="35">
-          <b>U{3,5}</b><span>宽范围</span>
-        </button>
+      <h2>3 · 参数</h2>
+      <div class="field">
+        <span>移调方向</span>
+        <div id="directions" class="seg"></div>
+      </div>
+      <div class="field">
+        <span>幅度范围</span>
+        <div id="spans" class="seg"></div>
       </div>
 
-      <button id="run" class="primary">生成匿名语音</button>
+      <button id="run" class="primary">开始匿名化</button>
       <p id="status" class="status"></p>
     </div>
 
-    <div class="panel-card">
-      <h2>输出</h2>
-      <div id="empty" class="empty">结果会显示在这里</div>
+    <div class="card audition">
+      <h2>对比试听</h2>
+      <div class="player"><span>原声</span><audio id="origAudio" controls></audio></div>
+      <div class="player"><span>处理后</span><audio id="anonAudio" controls></audio></div>
+      <div id="meta" class="chips"></div>
 
-      <div id="result" class="hidden">
-        <div class="player"><span>原始</span><audio id="origAudio" controls></audio></div>
-        <div class="player"><span>匿名</span><audio id="anonAudio" controls></audio></div>
-        <div class="metrics" id="metrics"></div>
-        <img id="plot" alt="F0 与波形对比">
-      </div>
+      <details id="transBox" class="trans">
+        <summary>转写对照（原文 vs Vosk 转写）</summary>
+        <div id="transBody" class="trans-body">加载演示样本后显示。</div>
+      </details>
+
+      <img id="plot" class="plot" alt="F0 与波形对比" hidden>
     </div>
   </section>
 
-  <!-- 方法说明（论文口径） -->
-  <section id="method" class="notes">
-    <div class="note-card">
-      <h3>3.2.1 · TD-PSOLA</h3>
-      <p>
-        以基音标记（pitch marks）为中心取 2 个周期的帧，按合成步进把帧压缩到
-        <span class="mono">P/α</span> 后重叠相加。帧边界始终落在基音周期上，
-        谐波结构保持良好，但<b>只搬移 F0、不动谱包络</b>。
-      </p>
+  <section id="offline" class="card">
+    <div class="section-head">
+      <h2>本组离线测评</h2>
+      <button id="logBtn" class="quiet">查看运行日志</button>
     </div>
-    <div class="note-card">
-      <h3>3.2.2 · PV-TSM</h3>
-      <p>
-        短时傅里叶变换后按 <span class="mono">α</span> 做相位声码器时标修改，
-        相位推进量按输出帧累加。相位重构会引入伪影，因此隐私更强、可懂度代价也更大。
-      </p>
-    </div>
-    <div class="note-card">
-      <h3>参数</h3>
-      <p>
-        分析跳距 <span class="mono">synHop = 80</span>；PV 用 2048 点正弦窗，
-        TD-PSOLA 用 Hann 窗；移调量逐句随机，论文对比
-        <span class="mono">U{2,3}</span> 与 <span class="mono">U{3,5}</span> 两档。
-      </p>
-    </div>
+    <p class="note" id="offlineNote">整批语料结果（VCTK 480 句 / 40 说话人，Kaldi M3 x-vector + Vosk）。试听区展示的是当前这句话的音频与实际移调量。</p>
+    <div class="table-wrap"><table id="offlineTable"></table></div>
   </section>
 
+  <section id="about" class="notes">
+    <div class="note-card">
+      <h3>TD-PSOLA（论文 3.2.1）</h3>
+      <p>基音同步叠加：按基音周期打标记，帧重采样到 P/α 后 Hann 窗重叠相加。只搬移 F0、不动谱包络，音质好，但身份特征保留 —— 对 ASV 几乎不匿名。</p>
+    </div>
+    <div class="note-card">
+      <h3>PV-TSM（论文 3.2.2）</h3>
+      <p>相位声码器：重采样 → STFT → 相位传播 → ISTFT。相位重构会引入伪影，隐私最强，但可懂度代价也最大。</p>
+    </div>
+    <div class="note-card">
+      <h3>WSOLA / PVLock（本组对照）</h3>
+      <p>WSOLA 是时域波形相似性对齐的对照；PVLock 是在 PV 上加入 identity phase locking（相位锁定），降低相位伪影。</p>
+    </div>
+  </section>
 </main>
 
 <footer>
-  课程项目 · 复现 SPSC 2022 &nbsp;·&nbsp; DOI 10.21437/SPSC.2022-7
+  SPSC 2022 · Mawalim / Okada / Unoki · DOI 10.21437/SPSC.2022-7 &nbsp;|&nbsp;
+  <a href="http://120.46.212.205:8000" target="_blank" rel="noopener">华为云在线服务</a>
 </footer>
+
+<dialog id="logDialog">
+  <div class="dialog-head"><b>运行日志（队友 v1.0-results）</b><button id="logClose" class="quiet">关闭</button></div>
+  <pre id="logPre"></pre>
+</dialog>
 
 <script src="/static/app.js"></script>
 </body>

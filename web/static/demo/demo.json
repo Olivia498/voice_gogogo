@@ -1,0 +1,21 @@
+{
+  "utt_id": "p257_009",
+  "speaker": "p257",
+  "n": 4,
+  "span": "35",
+  "direction": "up",
+  "reference": "There is , according to legend, a boiling pot of gold at one end.",
+  "transcripts": {
+    "orig": "there is according to legend a boiling pot of gold at one end",
+    "pv-tsm": "areas according to legend of writing political at one end",
+    "pvlock": "there is according to legend a boiling pot of gold at one end",
+    "wsola": "there is according to legend a boiling pot of gold at one end",
+    "td-psola": "there is according to legend a boiling pot of gold at one end"
+  },
+  "method_labels": {
+    "pv-tsm": "PV-TSM",
+    "pvlock": "PVLock",
+    "wsola": "WSOLA",
+    "td-psola": "TD-PSOLA"
+  }
+}

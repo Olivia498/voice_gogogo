@@ -1,0 +1,38 @@
+{
+  "note": "队友 v1.0-results · VCTK 480 句 / 40 说话人 · Kaldi M3 x-vector 余弦 + Vosk 转写（整批语料结果）",
+  "baseline": {
+    "wer": 12.26,
+    "oo": 0.83
+  },
+  "rows": [
+    {
+      "id": "pv-tsm",
+      "method": "PV-TSM",
+      "wer": 66.83,
+      "oa": 35.0,
+      "aa": 11.67
+    },
+    {
+      "id": "wsola",
+      "method": "WSOLA",
+      "wer": 27.25,
+      "oa": 37.92,
+      "aa": 8.333
+    },
+    {
+      "id": "pvlock",
+      "method": "PVLock",
+      "wer": 14.58,
+      "oa": 37.5,
+      "aa": 7.917
+    },
+    {
+      "id": "td-psola",
+      "method": "TD-PSOLA",
+      "wer": 13.17,
+      "oa": 3.333,
+      "aa": 2.083
+    }
+  ],
+  "logs": "===== PV · WER =====\norig\n/home/ubuntu/kaldi/src/bin/compute-wer --mode=strict ark:reference.txt ark:orig.hyp.txt \n%WER 12.26 [ 870 / 7097, 71 ins, 122 del, 677 sub ]\n%SER 65.00 [ 312 / 480 ]\nScored 480 sentences, 0 not present in hyp.\npv\n/home/ubuntu/kaldi/src/bin/compute-wer --mode=strict ark:reference.txt ark:pv.hyp.txt \n%WER 66.83 [ 4743 / 7097, 195 ins, 1062 del, 3486 sub ]\n%SER 99.79 [ 479 / 480 ]\nScored 480 sentences, 0 not present in hyp.\n\n===== PV · EER =====\norig-orig\t0.8333\norig-pv\t35\npv-pv\t11.67\n\n===== WSOLA · WER =====\ncompute-wer --mode=strict ark:reference.txt ark:wsola/hyp.txt \n%WER 27.25 [ 1934 / 7097, 238 ins, 210 del, 1486 sub ]\n%SER 86.25 [ 414 / 480 ]\nScored 480 sentences, 0 not present in hyp.\n\n===== WSOLA · EER =====\norig-orig\t0.8333\norig-wsola\t37.92\nwsola-wsola\t8.333\n\n===== PVLock · WER =====\ncompute-wer --mode=strict ark:reference.txt ark:pvlock/hyp.txt \n%WER 14.58 [ 1035 / 7097, 81 ins, 129 del, 825 sub ]\n%SER 72.08 [ 346 / 480 ]\nScored 480 sentences, 0 not present in hyp.\n\n===== PVLock · EER =====\norig-orig\t0.8333\norig-pvlock\t37.5\npvlock-pvlock\t7.917\n\n===== TD-PSOLA · WER =====\ncompute-wer --mode=strict ark:reference.txt ark:td-psola/hyp.txt \n%WER 13.17 [ 935 / 7097, 69 ins, 134 del, 732 sub ]\n%SER 69.79 [ 335 / 480 ]\nScored 480 sentences, 0 not present in hyp.\n\n===== TD-PSOLA · EER =====\norig-orig\t0.8333\norig-td-psola\t3.333\ntd-psola-td-psola\t2.083"
+}

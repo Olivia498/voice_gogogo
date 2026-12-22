@@ -195,3 +195,67 @@ def sola_stretch(x: np.ndarray, factor: float, frame: int = 512,
 
     wsum[wsum < 1e-6] = 1.0
     return _fit_length((out / wsum)[:target].astype(np.float32), target)
+
+# ---------------------------------------------------------------- 相位锁定 PV
+
+def phase_vocoder_locked(D: np.ndarray, factor: float, hop: int = HOP) -> np.ndarray:
+    """带 identity phase locking 的相位声码器（Laroche & Dolson 1999）。
+
+    与 :func:`phase_vocoder` 唯一区别：对每个输出帧先找幅度谱峰，把相邻 bin 的相位
+    锁到该峰上（保持分析与合成时 bin 与峰的相位差不变）。这样谐波相位关系不被
+    相位传播误差打散，听感/可懂度显著好于未锁定 PV。
+    """
+    from scipy.signal import find_peaks
+
+    n_bins, n_frames = D.shape
+    if n_frames < 2 or abs(factor - 1.0) < 1e-9:
+        return D.copy()
+
+    n_fft = 2 * (n_bins - 1)
+    omega = (2.0 * np.pi * hop / n_fft) * np.arange(n_bins)
+
+    ang = np.angle(D)
+    mag = np.abs(D)
+    dev = np.diff(ang, axis=1) - omega[:, None]
+    dev = (dev + np.pi) % (2.0 * np.pi) - np.pi
+
+    steps = np.arange(0.0, n_frames - 1, 1.0 / factor)
+    idx = np.floor(steps).astype(int)
+    frac = steps - idx
+    idx1 = np.minimum(idx + 1, n_frames - 2)
+
+    dev_sel = (1.0 - frac)[None, :] * dev[:, idx] + frac[None, :] * dev[:, idx1]
+    mag_sel = (1.0 - frac)[None, :] * mag[:, idx] + frac[None, :] * mag[:, np.minimum(idx + 1, n_frames - 1)]
+    advance = omega[:, None] * np.arange(len(steps))[None, :]
+    phase = ang[:, :1] + advance + np.cumsum(dev_sel, axis=1)
+
+    # 逐输出帧做 identity phase locking
+    for t in range(len(steps)):
+        pk, _ = find_peaks(mag_sel[:, t])
+        if len(pk) == 0:
+            continue
+        pk = pk[np.argsort(mag_sel[pk, t])[::-1]][:40]   # 最多 40 个峰
+        pk = np.sort(pk)
+        a = ang[:, int(idx[t])]
+        p_new = phase[:, t]
+        # 以相邻峰中点为界划分每个峰的覆盖区
+        bounds = (pk[:-1] + pk[1:]) // 2
+        edges = np.concatenate([[0], bounds + 1, [n_bins]])
+        for j, p in enumerate(pk):
+            lo, hi = edges[j], edges[j + 1]
+            if hi <= lo:
+                continue
+            p_new[lo:hi] = phase[p, t] + (a[lo:hi] - a[p])
+        phase[:, t] = p_new
+
+    return mag_sel * np.exp(1j * phase)
+
+
+def pv_stretch_locked(x: np.ndarray, factor: float, hop: int = HOP, n_fft: int = N_FFT) -> np.ndarray:
+    """PV-TSM + 相位锁定：长度 ×factor，音高不变（对照 PV-TSM 的改进项）。"""
+    target = int(round(len(x) * factor))
+    D = stft(x, n_fft=n_fft, hop=hop)
+    D2 = phase_vocoder_locked(D, factor, hop=hop)
+    y = istft(D2, n_fft=n_fft, hop=hop, length=target)
+    return _fit_length(np.asarray(y, dtype=np.float32), target)
+

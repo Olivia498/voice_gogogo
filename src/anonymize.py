@@ -21,7 +21,7 @@ import numpy as np
 
 from . import dsp
 
-METHODS = ("pv-tsm", "td-psola", "sola")
+METHODS = ("pv-tsm", "td-psola", "sola", "pvlock", "wsola")
 
 # 论文 4.2：移调量 n ~ U{(2,3)} 或 U{(3,5)}（半音）
 SEMITONE_RANGES = {"23": (2, 3), "35": (3, 5)}
@@ -74,7 +74,9 @@ def anonymize(x: np.ndarray, sr: int, method: str = "pv-tsm",
         # 第二步：把时长拉回原长
         if method == "pv-tsm":
             y = dsp.pv_stretch(y, factor=alpha, hop=hop, n_fft=n_fft)
-        else:
+        elif method == "pvlock":
+            y = dsp.pv_stretch_locked(y, factor=alpha, hop=hop, n_fft=n_fft)
+        else:  # "sola"（旧名）与 "wsola" 同一条时域相似性对齐路径
             y = dsp.sola_stretch(y, factor=alpha)
 
     # 相位声码器的相位重构会有能量损失，这里把响度拉回原始水平（只调增益，不改内容）
