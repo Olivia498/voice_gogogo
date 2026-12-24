@@ -1,5 +1,5 @@
 {
-  "note": "队友 v1.0-results · VCTK 480 句 / 40 说话人 · Kaldi M3 x-vector 余弦 + Vosk 转写（整批语料结果）",
+  "note": "VCTK 480 句 / 40 说话人 · Kaldi M3 x-vector 余弦 + Vosk 转写（整批语料结果，非单句试听数据）",
   "baseline": {
     "wer": 12.26,
     "oo": 0.83

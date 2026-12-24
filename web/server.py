@@ -40,12 +40,12 @@ METHODS = {
 }
 GROUPS = [
     {"name": "论文方法", "note": "论文 3.2.1 / 3.2.2", "methods": [
-        {"id": "td-psola", "label": "TD-PSOLA", "desc": "基音同步叠加（基音标记 + 帧重采样 + OLA）"},
-        {"id": "pv-tsm", "label": "PV-TSM", "desc": "相位声码器（相位传播 + 重采样）"},
+        {"id": "td-psola", "label": "TD-PSOLA", "desc": "基音同步叠加，通过基音标记、帧重采样与重叠相加完成音高修改"},
+        {"id": "pv-tsm", "label": "PV-TSM", "desc": "相位声码器，利用相位传播与重采样调整语音"},
     ]},
     {"name": "本组对照", "note": "对照实验", "methods": [
-        {"id": "wsola", "label": "WSOLA", "desc": "时域对照（波形相似性对齐）"},
-        {"id": "pvlock", "label": "PVLock", "desc": "加入相位锁定的 PV 对照"},
+        {"id": "wsola", "label": "WSOLA", "desc": "时域对照，基于波形相似对齐实现时频修改"},
+        {"id": "pvlock", "label": "PVLock", "desc": "在PV-TSM基础上引入相位锁定，用于对照实验"},
     ]},
 ]
 SPANS = [{"value": "23", "label": "2–3 半音"}, {"value": "35", "label": "3–5 半音"}]

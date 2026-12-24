@@ -104,6 +104,9 @@ button.quiet:hover { background: var(--green-soft); }
 }
 .seg button.active { border-color: var(--green); background: var(--green-soft); color: #28482f; font-weight: 650; }
 
+.btn-row { display: flex; gap: 8px; }
+.btn-row button { flex: 1; }
+.btn-row button.recording { background: #a55b46; color: #fff; border-color: #a55b46; }
 .status { font-size: 12px; color: #7d8c80; margin-top: 9px; min-height: 18px; }
 .status.error { color: var(--accent); }
 

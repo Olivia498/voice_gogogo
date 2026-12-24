@@ -43,7 +43,11 @@
         <b id="dropTitle">拖入音频，或点击选择文件</b>
         <small>wav / flac / mp3 · 自动重采样到 16 kHz</small>
       </label>
-      <button id="demoBtn" class="secondary">加载演示样本 p257_009</button>
+      <div class="btn-row">
+        <button id="demoBtn" class="secondary">加载演示样本 p257_009</button>
+        <button id="recBtn" class="secondary">● 录音</button>
+      </div>
+      <p id="recTip" class="note" hidden></p>
 
       <h2>2 · 选择匿名化方法</h2>
       <div id="methods"></div>
@@ -83,22 +87,22 @@
       <h2>本组离线测评</h2>
       <button id="logBtn" class="quiet">查看运行日志</button>
     </div>
-    <p class="note" id="offlineNote">整批语料结果（VCTK 480 句 / 40 说话人，Kaldi M3 x-vector + Vosk）。试听区展示的是当前这句话的音频与实际移调量。</p>
+    <p class="note" id="offlineNote">整批语料结果（VCTK 480 句 / 40 说话人，Kaldi M3 x-vector + Vosk），不是单句演示样本的数据；试听区展示的是当前这句话的音频与实际移调量。</p>
     <div class="table-wrap"><table id="offlineTable"></table></div>
   </section>
 
   <section id="about" class="notes">
     <div class="note-card">
       <h3>TD-PSOLA（论文 3.2.1）</h3>
-      <p>基音同步叠加：按基音周期打标记，帧重采样到 P/α 后 Hann 窗重叠相加。只搬移 F0、不动谱包络，音质好，但身份特征保留 —— 对 ASV 几乎不匿名。</p>
+      <p>基于基音同步叠加的思路：先标记语音基音周期，将帧重采样完成音高缩放，再用汉宁窗做重叠相加。它只调整基频 F0，保留原始谱包络，输出音质自然，但说话人身份特征留存较多，匿名化效果弱。</p>
     </div>
     <div class="note-card">
       <h3>PV-TSM（论文 3.2.2）</h3>
-      <p>相位声码器：重采样 → STFT → 相位传播 → ISTFT。相位重构会引入伪影，隐私最强，但可懂度代价也最大。</p>
+      <p>属于相位声码器类方法：依次做重采样、短时傅里叶变换、相位传播，最后逆短时傅里叶变换合成语音。依靠相位重构改变语音特征，隐私保护能力更强；代价是更容易引入伪影，语音可懂度下降更明显。</p>
     </div>
     <div class="note-card">
       <h3>WSOLA / PVLock（本组对照）</h3>
-      <p>WSOLA 是时域波形相似性对齐的对照；PVLock 是在 PV 上加入 identity phase locking（相位锁定），降低相位伪影。</p>
+      <p>WSOLA 是时域算法，依靠波形相似性对齐实现时频修改，作为对照基线；PVLock 是在 PV-TSM 基础上增加身份相位锁定机制，用来抑制相位扰动，平衡匿名效果和语音失真。</p>
     </div>
   </section>
 </main>
@@ -109,7 +113,7 @@
 </footer>
 
 <dialog id="logDialog">
-  <div class="dialog-head"><b>运行日志（队友 v1.0-results）</b><button id="logClose" class="quiet">关闭</button></div>
+  <div class="dialog-head"><b>运行日志（VCTK 480 句 · Kaldi M3 + Vosk）</b><button id="logClose" class="quiet">关闭</button></div>
   <pre id="logPre"></pre>
 </dialog>
 

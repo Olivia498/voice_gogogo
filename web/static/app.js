@@ -221,6 +221,82 @@ async function loadOffline() {
   $("#logPre").textContent = d.logs || "";
 }
 
+// ---------- 录音（浏览器麦克风 → 16 kHz 单声道 WAV） ----------
+const REC = { recorder: null, stream: null, chunks: [], startedAt: 0, timer: null };
+
+function encodeWav16(pcm, sr) {
+  const n = pcm.length;
+  const buf = new ArrayBuffer(44 + n * 2);
+  const dv = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data");
+  dv.setUint32(40, n * 2, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) {
+    const s = Math.max(-1, Math.min(1, pcm[i]));
+    dv.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2;
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+function stopRecUI() {
+  clearInterval(REC.timer); REC.timer = null;
+  $("#recBtn").textContent = "● 录音";
+  $("#recBtn").classList.remove("recording");
+  $("#recTip").hidden = true;
+}
+
+async function toggleRec() {
+  if (REC.recorder && REC.recorder.state === "recording") { REC.recorder.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("#recTip").textContent = "当前浏览器不支持录音。"; $("#recTip").hidden = false; return;
+  }
+  try {
+    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    $("#recTip").textContent = "无法使用麦克风：" + (e.name === "NotAllowedError"
+      ? "没有授权（公网 HTTP 页面浏览器会禁止麦克风，请在本机 127.0.0.1 或 HTTPS 下使用）"
+      : e.message);
+    $("#recTip").hidden = false; return;
+  }
+  REC.chunks = [];
+  REC.recorder = new MediaRecorder(REC.stream);
+  REC.recorder.ondataavailable = (e) => { if (e.data.size) REC.chunks.push(e.data); };
+  REC.recorder.onstop = async () => {
+    REC.stream.getTracks().forEach((t) => t.stop());
+    stopRecUI();
+    try {
+      const blob = new Blob(REC.chunks, { type: REC.recorder.mimeType || "audio/webm" });
+      const ctx = new AudioContext();
+      const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+      ctx.close();
+      const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(audio.duration * 16000)), 16000);
+      const src = off.createBufferSource();
+      src.buffer = audio; src.connect(off.destination); src.start();
+      const rendered = await off.startRendering();
+      const wav = encodeWav16(rendered.getChannelData(0), 16000);
+      const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, "");
+      setFile(new File([wav], `录音_${stamp}.wav`, { type: "audio/wav" }));
+      $("#status").textContent = "录音完成，已作为原声。点击「开始匿名化」。";
+    } catch (e) {
+      $("#recTip").textContent = "录音转码失败：" + e.message;
+      $("#recTip").hidden = false;
+    }
+  };
+  REC.recorder.start();
+  $("#recBtn").textContent = "■ 停止录音";
+  $("#recBtn").classList.add("recording");
+  REC.startedAt = Date.now();
+  $("#recTip").hidden = false;
+  $("#recTip").textContent = "录音中… 0.0 s";
+  REC.timer = setInterval(() => {
+    $("#recTip").textContent = `录音中… ${((Date.now() - REC.startedAt) / 1000).toFixed(1)} s`;
+  }, 100);
+}
+
 // ---------- 事件 ----------
 window.addEventListener("DOMContentLoaded", async () => {
   const meta = await fetch("/api/meta").then((r) => r.json());
@@ -239,6 +315,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
   };
   $("#demoBtn").onclick = loadDemo;
+  $("#recBtn").onclick = toggleRec;
   $("#run").onclick = run;
   $("#logBtn").onclick = () => $("#logDialog").showModal();
   $("#logClose").onclick = () => $("#logDialog").close();
