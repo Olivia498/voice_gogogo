@@ -42,4 +42,4 @@ python scripts/check_env.py
 
 echo
 echo "完成。启动界面："
-echo "  source .venv/bin/activate && python app.py"
+echo "  source .venv/bin/activate && python web/server.py --port 8000"

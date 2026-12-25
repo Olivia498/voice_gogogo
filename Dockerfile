@@ -29,10 +29,8 @@ RUN pip install --timeout 120 --retries 10 \
 COPY requirements.txt requirements.lock ./
 RUN pip install -r requirements.txt
 
-COPY app.py setup.ps1 ./
 COPY src ./src
 COPY scripts ./scripts
-COPY docs ./docs
 COPY web ./web
 
 # 模型权重 226 MB 不在 git 里（.gitignore），构建时从镜像站下载；
