@@ -7,7 +7,7 @@ function batch_tsm_signed(inDir, outDir, manifestPath, method, semLo, semHi, see
 % 每句 n = ±randi([semLo, semHi])，等概率取正/负。
 % method : 'pv'（相位声码器，sin 窗 2048）| 'wsola'（时域，Hann 窗 1024）
 
-addpath('C:\wsl\tsm_matlab');
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'TSM'));
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 
 files = dir(fullfile(inDir, '*.wav'));

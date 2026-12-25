@@ -66,7 +66,7 @@ docker run -d --restart unless-stopped -p 8000:8000 --name sa speaker-anon
 web/            Web 前端与后端（FastAPI）
 src/            匿名化算法与评测代码
 scripts/        模型下载、批量匿名化、环境自检、部署脚本
-tools/matlab/   论文 MATLAB 版 PV / WSOLA / ± 移调脚本（TSM Toolbox 2.03）
+tools/          论文 MATLAB 版 PV / WSOLA / ± 移调脚本 + TSM Toolbox 2.03（tools/TSM）
 web/static/demo/  演示样本 p257_009 及四方法结果、转写
 web/static/offline_results.json   VCTK 480 句离线测评结果
 ```

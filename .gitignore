@@ -1,40 +1,18 @@
-# Python ç¯å¢ƒï¼ˆ1.3 GBï¼Œç»ä¸å…¥åº“ï¼‰
 .venv/
 __pycache__/
 *.py[cod]
-
-# æ¨¡å‹æƒé‡ï¼ˆç”¨ scripts/fetch_models.py é‡æ–°è·å–ï¼Œ226 MBï¼‰
 models/
-
-# è¿è¡Œäº§ç‰©
 outputs/
 dist/
 .gradio/
-
-# è¯­æ–™ï¼ˆè‡ªè¡Œä¸‹è½½ï¼Œå‡ å GB é‡çº§ï¼‰
 data/
 *.tar.gz
 *.zip
-
-# ç¼–è¾‘å™¨ / ç³»ç»Ÿ
 .vscode/
 .idea/
 *.swp
 Thumbs.db
 desktop.ini
 .DS_Store
-
-# ä¸ªäººå®éªŒè„šæœ¬ï¼ˆæ—§ç‰ˆæœ¬ï¼Œä¸å‚ä¸æ„å»ºï¼‰
 anonymizer.py
-
-# ÂÛÎÄÕıÎÄ³éÈ¡ÎÄ±¾£¨µÚÈı·½°æÈ¨ÄÚÈİ£¬²»Èë¹«¿ª²Ö¿â£©
-docs/reference/
-
-# µÚÈı·½ MATLAB ¹¤¾ßÏä£¨13 MB£¬°´ docs/official_results.md ÀïµÄÁ´½Ó×ÔĞĞÏÂÔØ£©
-tools/TSM/
-
-# ´ò°ü²úÎï£¨zip ×ß Release£¬²»½ø git£©
-dist/
-
-# Kaldi trial µ¼³ö²úÎï£¨¿ÉËæÊ±ÖØĞÂÉú³É£©
 kaldi_trials/

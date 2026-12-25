@@ -5,7 +5,7 @@ function batch_tsm2(inDir, outDir, manifestPath, method, semLo, semHi, seedVal, 
 %              'D:\datasets\libri-matlab-pvlock\manifest.csv','pv',2,3,2022,80,0,1)
 
 if nargin < 10 || isempty(phaseLock), phaseLock = 0; end
-addpath('C:\wsl\tsm_matlab');
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'TSM'));
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 
 files = dir(fullfile(inDir, '*.wav'));

@@ -7,7 +7,7 @@ function batch_tsm(inDir, outDir, manifestPath, method, semLo, semHi, seedVal, h
 % method : 'pv'（相位声码器，sin 窗 2048）| 'wsola'（时域，Hann 窗 1024）
 % hop    : 论文 4.2 节 = 80
 
-addpath('C:\wsl\tsm_matlab');
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', 'TSM'));
 
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 
