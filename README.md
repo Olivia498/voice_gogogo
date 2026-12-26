@@ -67,6 +67,8 @@ docker run -d --restart unless-stopped -p 8000:8000 --name sa speaker-anon
 
 - GitHub Release：<https://github.com/Olivia498/voice_gogogo/releases/download/v1.0-weights/models.zip>
   （解压后把 `ecapa/` 与 `whisper-base.en/` 放到 `models/` 下）
+- 百度网盘备份（文件夹 `N016-说话人匿名化权重`）：<https://pan.baidu.com/s/1RFxxnLqwI1W_z6DocumT9g?pwd=str3> 提取码 `str3`
+  （内含 `models.zip`，约 217 MB）
 - 或者直接运行 `python scripts/fetch_models.py`，自动下载到 `models/`
 
 ## 目录
