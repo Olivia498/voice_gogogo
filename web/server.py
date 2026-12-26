@@ -15,7 +15,8 @@ import time
 import uuid
 
 import numpy as np
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -30,6 +31,14 @@ OUT.mkdir(parents=True, exist_ok=True)
 STATIC = pathlib.Path(__file__).parent / "static"
 
 app = FastAPI(title="说话人匿名化系统", version="2.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["*"],
+)
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
 METHODS = {
@@ -199,6 +208,92 @@ async def anonymize(
         "transcript": transcript,
         "orig_transcript": orig_transcript,
         "transcript_engine": engine,
+    })
+
+
+@app.post("/api/platform/anonymize")
+async def platform_anonymize(
+    request: Request,
+    audio: UploadFile = File(...),
+    method_id: str = Form(...),
+    parameters: str = Form("{}"),
+) -> JSONResponse:
+    """评测平台（algorithm_research_frontend）约定的 HTTP 适配接口。
+
+    请求是 multipart/form-data：audio（文件）、method_id、parameters（JSON 字符串）。
+    成功返回 {"message": "...", "artifacts": [{kind,label,filename,url}, ...]}。
+    """
+    try:
+        params = json.loads(parameters or "{}")
+        if not isinstance(params, dict):
+            raise ValueError("parameters 必须是 JSON 对象")
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, f"parameters 不是合法 JSON 对象：{exc}") from exc
+
+    method = str(params.get("method", "pv-tsm"))
+    span = str(params.get("span", "23"))
+    direction = str(params.get("direction", "both"))
+    if method not in METHODS:
+        raise HTTPException(400, f"未知方法：{method}")
+    if span not in ("23", "35"):
+        raise HTTPException(400, f"未知移调档位：{span}")
+    if direction not in ("up", "both"):
+        raise HTTPException(400, f"未知方向：{direction}")
+
+    data = await audio.read()
+    if not data:
+        raise HTTPException(400, "音频文件为空")
+
+    job = uuid.uuid4().hex[:12]
+    src_path = OUT / f"{job}_plat_in.wav"
+    src_path.write_bytes(data)
+    try:
+        x, sr = dsp.load_audio(str(src_path), 16000)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(400, f"读不出音频：{exc}") from exc
+
+    lo, hi = {"23": (2, 3), "35": (3, 5)}[span]
+    seed = str(params.get("seed", "")).strip()
+    rng = np.random.default_rng(int(seed)) if seed else np.random.default_rng()
+    mag = int(rng.integers(lo, hi + 1))
+    sign = 1 if direction == "up" else int(rng.choice([-1, 1]))
+    n = sign * mag
+
+    t0 = time.perf_counter()
+    y, info = anon.anonymize(x, sr, method=method, semitones=n, match_rms=True)
+    elapsed = (time.perf_counter() - t0) * 1000
+
+    orig_path = OUT / f"{job}_plat_orig.wav"
+    anon_path = OUT / f"{job}_plat_anon.wav"
+    dsp.save_audio(str(orig_path), x, sr)
+    dsp.save_audio(str(anon_path), y, sr)
+    plot_path = OUT / f"{job}_plat_cmp.png"
+    visualize.plot_comparison(x, y, sr, str(plot_path),
+                              title=f"{METHODS[method]}  {n:+d} semitones")
+
+    report = {
+        "method": method,
+        "method_label": METHODS[method],
+        "semitones": n,
+        "alpha": round(float(2.0 ** (n / 12.0)), 4),
+        "duration_sec": round(len(x) / sr, 2),
+        "elapsed_ms": round(elapsed, 1),
+    }
+    report_path = OUT / f"{job}_plat_report.json"
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    base = str(request.base_url).rstrip("/")
+    artifacts = [
+        {"kind": "audio", "label": "匿名后语音", "filename": anon_path.name,
+         "url": f"{base}/files/{anon_path.name}"},
+        {"kind": "image", "label": "原声与匿名语音对比", "filename": plot_path.name,
+         "url": f"{base}/files/{plot_path.name}"},
+        {"kind": "json", "label": "本次处理参数与结果", "filename": report_path.name,
+         "url": f"{base}/files/{report_path.name}"},
+    ]
+    return JSONResponse({
+        "message": f"匿名化完成：{METHODS[method]}，{n:+d} 半音",
+        "artifacts": artifacts,
     })
 
 

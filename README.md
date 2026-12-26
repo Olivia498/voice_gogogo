@@ -8,6 +8,15 @@ SPSC 2022. DOI: 10.21437/SPSC.2022-7
 
 方法不做训练：对语音做时标修改（TSM）后重采样，逐句随机把音高移调 2–5 个半音。
 
+## 评测平台接入（algorithm_research_frontend）
+
+- 方法 ID：`group_n016_speaker_anonymization`
+- 平台适配接口：`POST http://120.46.212.205:8000/api/platform/anonymize`
+  - multipart 字段：`audio`（音频文件）、`method_id`（本方法 ID）、`parameters`（JSON 字符串）
+  - `parameters` 例：`{"method":"pv-tsm","direction":"both","span":"23","seed":42}`；`method` 可取 `td-psola` / `pv-tsm` / `wsola` / `pvlock`，`span` 取 `23` / `35`，`direction` 取 `up` / `both`
+  - 返回统一为 `{"message": "...", "artifacts": [...]}`，artifacts 含匿名 wav、对比图 png、json 报告；已允许跨域 (CORS)
+- 原网页仍用 `POST /api/anonymize`，与该适配接口并存。
+
 ## 在线演示
 
 <http://120.46.212.205:8000>
